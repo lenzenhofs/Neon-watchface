@@ -13,6 +13,7 @@
     <string name="slot_steps">Schritte</string>
     <string name="slot_left">Shortcut links</string>
     <string name="slot_right">Shortcut rechts</string>
+    <string name="slot_center">Shortcut Mitte</string>
     <string name="slot_weather">Wetter (Tippen öffnet App)</string>
     <string name="slot_date">Datum (Tippen öffnet Kalender-App)</string>
 </resources>

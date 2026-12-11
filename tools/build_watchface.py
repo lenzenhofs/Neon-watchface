@@ -325,6 +325,20 @@ def battery_chip(x, y, size=84):
             + "</Group>")
 
 
+def wake_animation():
+    """Neon-Puls beim Aufwachen aus dem Always-on-Modus (ON_VISIBLE).
+
+    Die Frames sind weiß (tools/make_icons.py) und werden in der Akzentfarbe
+    eingefärbt. Vor und nach dem Abspielen ist die Animation unsichtbar.
+    """
+    frames = "".join(f"<Image resource=\"wake_{i:02d}\"/>" for i in range(20))
+    return (f"<PartAnimatedImage {a(name='WeckAnimation', x=0, y=0, width=450, height=450, tintColor=ACCENT)}>"
+            f"{ambient_hide()}"
+            "<AnimationController play=\"ON_VISIBLE\" beforePlaying=\"HIDE\" afterPlaying=\"HIDE\" loopCount=\"1\"/>"
+            f"<SequenceImages loopCount=\"1\" frameRate=\"25\">{frames}</SequenceImages>"
+            "</PartAnimatedImage>")
+
+
 def alarm_button(x, y, size=60):
     isz = 28
     return (f"<Group {a(name='Wecker_TippAlarm', x=x, y=y, width=size, height=size)}>"
@@ -377,6 +391,7 @@ def build():
     scene = (
         "<Scene backgroundColor=\"#FF000000\">"
         + tick_ring()
+        + wake_animation()
         + date_slot()
         + weather_slot()
         + clock_block()
@@ -388,7 +403,7 @@ def build():
         + battery_chip(338 - chip // 2, row_y, chip)
         # Untere Reihe: Shortcut | Wecker | Shortcut
         + slot(3, "slot_left", 150 - small // 2, bottom_y, small, "SUNRISE_SUNSET", "SHORT_TEXT", ACCENT, big=False)
-        + alarm_button(C - small // 2, bottom_y, small)
+        + slot(7, "slot_center", C - small // 2, bottom_y, small, "APP_SHORTCUT", "SMALL_IMAGE", ACCENT, big=False)
         + slot(4, "slot_right", 300 - small // 2, bottom_y, small, "UNREAD_NOTIFICATION_COUNT", "SHORT_TEXT", ACCENT,
                big=False)
         + "</Scene>"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neon Pulse Watchface</title>
-<meta name="claude:search" content="Live-Vorschau eines digitalen Watchfaces für die Pixel Watch 4 mit Uhrzeit, Sekundenring, Datum, Wetter, Puls, Schritten, Akku und Wecker-Shortcut. Man wählt die Akzentfarbe, schaltet den Always-on-Modus und tippt auf Bereiche, um zu sehen, welche App sich öffnet. Dunkle, runde Uhr im Neon-Stil, ähnlich einem Wear-OS-Zifferblatt.">
+<meta name="claude:search" content="Live-Vorschau eines digitalen Watchfaces für die Pixel Watch 4 mit Uhrzeit, Sekundenring, Datum, Wetter, Puls, Schritten, Akku, frei wählbaren Shortcuts und einer Neon-Animation beim Aufwachen. Man wählt die Akzentfarbe, schaltet den Always-on-Modus und tippt auf Bereiche, um zu sehen, welche App sich öffnet. Dunkle, runde Uhr im Neon-Stil, ähnlich einem Wear-OS-Zifferblatt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap" rel="stylesheet">
@@ -77,7 +77,7 @@ body.shot .band{padding:0}
           <div class="row" id="themes"></div>
         </div>
         <div class="row">
-          <button class="tg" id="amb" aria-pressed="false">Always-on-Display</button>
+          <button class="tg" id="amb" aria-pressed="false">Always-on-Display (beim Ausschalten: Weck-Animation)</button>
         </div>
         <div>
           <div class="lbl">Was du antippen kannst</div>
@@ -131,9 +131,24 @@ const TAPS=[
   {id:"steps",name:"Schritte",what:"öffnet Fitbit-Schritte (Komplikation, austauschbar)",col:()=>THEMES[S.theme][1],shape:'<circle cx="225" cy="294" r="45"/>'},
   {id:"batt",name:"Akku",what:"öffnet den Akkustatus",col:()=>GREEN,shape:'<circle cx="338" cy="294" r="45"/>'},
   {id:"left",name:"Shortcut links",what:"frei wählbar, Standard: Sonnenauf-/untergang",col:()=>THEMES[S.theme][1],shape:'<circle cx="150" cy="380" r="33"/>'},
-  {id:"alarm",name:"Wecker",what:"öffnet die Wecker-App zum Stellen",col:()=>THEMES[S.theme][1],shape:'<circle cx="225" cy="380" r="33"/>'},
+  {id:"center",name:"Shortcut Mitte",what:"frei wählbar, z. B. Fitbit/Health oder jede andere App",col:()=>THEMES[S.theme][1],shape:'<circle cx="225" cy="380" r="33"/>'},
   {id:"right",name:"Shortcut rechts",what:"frei wählbar, Standard: ungelesene Mitteilungen",col:()=>THEMES[S.theme][1],shape:'<circle cx="300" cy="380" r="33"/>'}
 ];
+let wakeT=0;
+const ease=x=>1-(1-Math.min(1,Math.max(0,x)))**3;
+function wake(A){
+  const t=(performance.now()-wakeT)/800;
+  if(!wakeT||t>=1)return "";
+  let o="";
+  const op=Math.max(0,1-t/.85)**1.4;
+  if(op>0)o+=`<circle cx="225" cy="225" r="${40+180*ease(t/.85)}" fill="none" stroke="${A}" stroke-width="${7-5*t}" opacity="${op}"/>`;
+  const head=360*ease(t/.75),fade=t<.75?1:Math.max(0,1-(t-.75)/.25);
+  for(let i=0;i<16;i++){const a0=Math.max(0,head-110*(1-i/16)),a1=head-110*(1-(i+1)/16);if(a1<=0)continue;
+    o+=`<path d="${arc(225,225,216,a0,a1+.5)}" stroke="${A}" stroke-width="9" fill="none" opacity="${fade*((i+1)/16)**1.6}"/>`}
+  if(head>0&&fade>0){const[hx,hy]=pt(225,225,216,head);o+=`<circle cx="${hx}" cy="${hy}" r="8" fill="${A}" opacity="${fade}"/>`}
+  return `<g pointer-events="none"><g filter="url(#gl)">${o}</g>${o}</g>`;
+}
+function playWake(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;wakeT=performance.now();const step=()=>{draw();if(performance.now()-wakeT<800)requestAnimationFrame(step);else{wakeT=0;draw()}};requestAnimationFrame(step)}
 function draw(){
   const [,A,AD]=THEMES[S.theme],n=new Date(),s=n.getSeconds(),amb=S.amb;
   const hh=String(n.getHours()).padStart(2,"0"),mm=String(n.getMinutes()).padStart(2,"0"),ss=String(s).padStart(2,"0");
@@ -142,7 +157,7 @@ function draw(){
     const on=!amb&&i<=s;t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${on?A:(maj?"#6b717c":"#2c3038")}" stroke-width="${maj?4:2.6}"/>`}
   const [dx,dy]=pt(225,225,217,s*6);
   const wd=n.toLocaleDateString("de-DE",{weekday:"short"}).toUpperCase(),mo=n.toLocaleDateString("de-DE",{month:"short"}).toUpperCase();
-  let g=`<defs>${masks}</defs>${t}${amb?"":`<circle cx="${dx}" cy="${dy}" r="5" fill="${A}"/>`}
+  let g=`<defs>${masks}<filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>${t}${amb?"":`<circle cx="${dx}" cy="${dy}" r="5" fill="${A}"/>`}${amb?"":wake(A)}
   <text x="225" y="66" fill="${A}" font-size="25" font-weight="600" letter-spacing="2" text-anchor="middle" dominant-baseline="central">${wd}  ${n.getDate()}. ${mo}</text>
   <text x="179" y="188" fill="#fff" opacity="${amb?.84:1}" font-size="112" font-weight="500" text-anchor="middle" dominant-baseline="central">${hh}:${mm}</text>`;
   if(!amb){
@@ -154,7 +169,7 @@ function draw(){
     ${chip(225,294,42,A,sample.stepPct,"ic_steps",sample.steps.toLocaleString("de-DE"))}
     ${chip(338,294,42,GREEN,sample.batt/100,"ic_battery",sample.batt+"%")}
     ${chip(150,380,30,A,null,"ic_sun",sample.sun,true)}
-    <circle cx="225" cy="380" r="29" fill="${CHIP}" stroke="${A}" stroke-width="2"/>${icon("ic_alarm",211,366,28,A)}
+    <circle cx="225" cy="380" r="29" fill="${CHIP}" stroke="${A}" stroke-width="2"/>${icon("ic_steps",211,366,28,A)}
     ${chip(300,380,30,A,null,"ic_bell",sample.notes,true)}`;
     g+=TAPS.map(k=>`<g class="tap" tabindex="0" role="button" aria-label="${k.name}: ${k.what}" data-id="${k.id}"><g class="hl" fill="none" stroke="${k.col()}" stroke-width="2" stroke-dasharray="5 5">${k.shape}</g><g fill="transparent">${k.shape}</g></g>`).join("");
   } else {
@@ -171,7 +186,7 @@ function setTheme(i){S.theme=i;document.documentElement.style.setProperty("--acc
 th.innerHTML=THEMES.map((t,i)=>`<button class="sw" style="--c:${t[1]}" aria-label="${t[0]}" title="${t[0]}" aria-pressed="${i===0}" data-i="${i}"></button>`).join("");
 th.addEventListener("click",e=>{const b=e.target.closest(".sw");if(b)setTheme(+b.dataset.i)});
 const ab=document.getElementById("amb");
-ab.addEventListener("click",()=>{S.amb=!S.amb;ab.setAttribute("aria-pressed",S.amb);draw()});
+ab.addEventListener("click",()=>{S.amb=!S.amb;ab.setAttribute("aria-pressed",S.amb);draw();if(!S.amb)playWake()});
 function renderMap(){document.getElementById("map").innerHTML=TAPS.map(k=>`<li><i class="dot" style="--d:${k.col()}"></i><div><b>${k.name}</b><span>${k.what}</span></div></li>`).join("")}
 if(location.hash==="#shot"){document.body.classList.add("shot");const n=new Date();n.setHours(10,8,32);Date=class extends Date{constructor(){super(n)}}}
 renderMap();draw();

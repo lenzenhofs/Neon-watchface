@@ -167,3 +167,67 @@ def make():
 if __name__ == "__main__":
     make()
     print("Icons erzeugt in", os.path.abspath(OUT))
+
+
+
+# --------------------------------------------------------------------------
+# Weck-Animation (Always-on -> aktiv): Ein Lichtbogen läuft einmal um den Rand,
+# dazu eine Lichtwelle aus der Mitte. Die Frames sind weiß und werden auf der
+# Uhr in der Akzentfarbe eingefärbt.
+# --------------------------------------------------------------------------
+WAKE_FRAMES = 20
+WAKE_SIZE = 260  # wird auf 450 px skaliert; das weiche Leuchten verträgt das
+
+
+def make_wake_frames():
+    from PIL import ImageChops, ImageFilter
+
+    def ease_out(x):
+        x = max(0.0, min(1.0, x))
+        return 1 - (1 - x) ** 3
+
+    n, sz, ss = WAKE_FRAMES, WAKE_SIZE, 3
+    big = sz * ss
+    c = big / 2
+    k = big / 450.0  # 450er Koordinaten -> Pixel
+    for i in range(n):
+        t = i / (n - 1)
+        line = Image.new("L", (big, big), 0)
+        d = ImageDraw.Draw(line)
+
+        # 1) Lichtwelle aus der Mitte
+        r = (40 + 180 * ease_out(t / 0.85)) * k
+        a = int(255 * max(0.0, 1 - t / 0.85) ** 1.4)
+        if a > 0:
+            w = max(1, int((7 - 5 * t) * k))
+            d.ellipse([c - r, c - r, c + r, c + r], outline=a, width=w)
+
+        # 2) Lichtbogen am Rand mit Schweif
+        head = 360 * ease_out(t / 0.75)
+        fade = 1.0 if t < 0.75 else max(0.0, 1 - (t - 0.75) / 0.25)
+        R, tail, steps = 216 * k, 110, 48
+        for s_ in range(steps):
+            f0 = s_ / steps
+            a0 = max(0.0, head - tail * (1 - f0))
+            a1 = head - tail * (1 - (s_ + 1) / steps)
+            if a1 <= 0:
+                continue
+            d.arc([c - R, c - R, c + R, c + R], start=a0 - 90, end=a1 - 90 + 0.5,
+                  fill=int(255 * fade * f0 ** 1.6), width=int(9 * k))
+        if fade > 0 and head > 0:
+            hx = c + R * math.cos(math.radians(head - 90))
+            hy = c + R * math.sin(math.radians(head - 90))
+            hr = 8 * k
+            d.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=int(255 * fade))
+
+        # Leuchten: scharfe Linie plus weicher Schein
+        glow = line.filter(ImageFilter.GaussianBlur(12 * k)).point(lambda v: min(255, int(v * 1.8)))
+        alpha = ImageChops.lighter(line, glow).resize((sz, sz), Image.LANCZOS)
+        frame = Image.new("RGBA", (sz, sz), (255, 255, 255, 0))
+        frame.putalpha(alpha)
+        frame.save(os.path.join(OUT, f"wake_{i:02d}.png"), optimize=True)
+
+
+if __name__ == "__main__":
+    make_wake_frames()
+    print("Weck-Animation erzeugt:", WAKE_FRAMES, "Frames")

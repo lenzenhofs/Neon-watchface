@@ -16,7 +16,7 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 | Kreis Mitte | **Schritte** mit Ring für den Fortschritt zum Tagesziel | Schritte-App (Fitbit) |
 | Kreis rechts | **Akku** in %, Ring grün, gelb mit Blitz beim Laden, rot ab 20 % | Akkustatus |
 | Unten links | Shortcut, frei wählbar (Standard: Sonnenauf-/untergang) | gewählte App |
-| Unten Mitte | **Wecker**-Button | Wecker-App |
+| Unten Mitte | Shortcut, frei wählbar (Standard: App-Verknüpfung, z. B. Fitbit/Health) | gewählte App |
 | Unten rechts | Shortcut, frei wählbar (Standard: ungelesene Mitteilungen) | gewählte App |
 
 **Anpassen auf der Uhr:** Zifferblatt lange drücken → *Anpassen*:
@@ -26,6 +26,8 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 - **Komplikationen:** Puls, Schritte und die beiden Shortcuts lassen sich auf jede App und jede Komplikation umstellen, z. B. Wetter, Timer, Stoppuhr, Google Wallet oder Spotify.
 
 **Always-on-Display:** Es bleiben nur Uhrzeit, Datum und die dunklen Minutenstriche sichtbar. Das spart Akku, und Sekunden werden im Ruhemodus vom System ohnehin nicht angezeigt.
+
+**Weck-Animation:** Wenn die Uhr aus dem Always-on-Modus aufwacht, läuft ein Lichtbogen einmal um den Rand, und aus der Mitte breitet sich eine Lichtwelle aus (ca. 0,8 s, in der Akzentfarbe). Die Frames erzeugt `tools/make_icons.py`.
 
 ## Installation (einmalig etwa 20 Minuten)
 
