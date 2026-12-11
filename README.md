@@ -25,6 +25,8 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 - **Kalender-App fürs Datum** (einmalig): Im Editor das Feld auf dem Datum auswählen („Datum (Tippen öffnet Kalender-App)“) und eine Komplikation von **Business Kalender** wählen. Das Datum sieht weiterhin gleich aus, Antippen öffnet dann Business Kalender. Ab Werk steht dort „Nächster Termin“ des Systems, der den Standard-Kalender öffnet.
 - **Komplikationen:** Puls, Schritte und die beiden Shortcuts lassen sich auf jede App und jede Komplikation umstellen, z. B. Wetter, Timer, Stoppuhr, Google Wallet oder Spotify.
 
+> **Hinweis:** Auf der Pixel Watch 4 (Wear OS 6) lässt sich *Anpassen* bei selbst installierten Zifferblättern nicht benutzen. Das betrifft auch Googles offizielles Beispiel-Zifferblatt, vorinstallierte Zifferblätter funktionieren. Die Einstellungen werden deshalb fest in `tools/build_watchface.py` (`DEFAULTS`) gesetzt: aktuell Eisweiß und Warp-Animation.
+
 **Weitere Einstellungen im Editor** (Zifferblatt lange drücken → *Anpassen*):
 
 | Einstellung | Optionen |

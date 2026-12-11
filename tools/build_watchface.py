@@ -541,11 +541,18 @@ def bitmap_fonts():
     return "".join(out)
 
 
+# Standardwerte. Auf der Pixel Watch des Nutzers lässt sich das Anpassen bei selbst
+# installierten Zifferblättern nicht benutzen (auch nicht bei Googles Beispiel), daher
+# gelten diese Werte fest.
+DEFAULTS = {"accent": "4", "wakeAnim": "1", "motion": "0", "aodTime": "0", "aodLayout": "0"}
+
+
 def user_config():
     # Jede Liste und jede Option bekommt ein eigenes Symbol (opt_*.png, tools/make_icons.py).
     # Ohne Symbol rendert der Editor für jede Option eine Vorschau des ganzen Zifferblatts
     # (inkl. Animation und Bewegungssensor) und bleibt dabei auf "Wird geladen" hängen.
-    def lst(cid, label, options, default="0"):
+    def lst(cid, label, options, default=None):
+        default = default or DEFAULTS.get(cid, "0")
         o = "".join(f"<ListOption id=\"{i}\" displayName=\"{n}\" screenReaderText=\"{n}\" icon=\"opt_{n}\"/>"
                     for i, n, *_ in options)
         icon = "opt_" + label.replace("_label", "")
@@ -555,10 +562,10 @@ def user_config():
     colors = "".join(f"<ColorOption id=\"{i}\" displayName=\"{n}\" colors=\"{c1} {c2}\"/>" for i, n, c1, c2 in THEMES)
     if MINIMAL:
         return ("<UserConfigurations>"
-                f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
+                f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"{DEFAULTS['accent']}\">{colors}</ColorConfiguration>"
                 "</UserConfigurations>")
     return ("<UserConfigurations>"
-            f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
+            f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"{DEFAULTS['accent']}\">{colors}</ColorConfiguration>"
             + ("" if NO_WAKE else lst("wakeAnim", "wake_label", WAKE_STYLES))
             + ("" if NO_MOTION else lst("motion", "motion_label", MOTION))
             + lst("aodTime", "aod_time_label", AOD_TIME)

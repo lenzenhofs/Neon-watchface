@@ -4,14 +4,14 @@
   <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
   <Metadata key="PREVIEW_TIME" value="10:08:32"/>
   <UserConfigurations>
-    <ColorConfiguration id="accent" displayName="accent_label" screenReaderText="accent_label" defaultValue="0">
+    <ColorConfiguration id="accent" displayName="accent_label" screenReaderText="accent_label" defaultValue="4">
       <ColorOption id="0" displayName="theme_cyan" colors="#FF00E5FF #FF0B4B55"/>
       <ColorOption id="1" displayName="theme_lime" colors="#FFB8FF3D #FF3D5517"/>
       <ColorOption id="2" displayName="theme_orange" colors="#FFFF8A3D #FF5C3015"/>
       <ColorOption id="3" displayName="theme_magenta" colors="#FFFF4FD8 #FF5A1D4D"/>
       <ColorOption id="4" displayName="theme_ice" colors="#FFE6EEFF #FF3A404C"/>
     </ColorConfiguration>
-    <ListConfiguration id="wakeAnim" displayName="wake_label" screenReaderText="wake_label" icon="opt_wake" defaultValue="0">
+    <ListConfiguration id="wakeAnim" displayName="wake_label" screenReaderText="wake_label" icon="opt_wake" defaultValue="1">
       <ListOption id="0" displayName="wake_cockpit" screenReaderText="wake_cockpit" icon="opt_wake_cockpit"/>
       <ListOption id="1" displayName="wake_warp" screenReaderText="wake_warp" icon="opt_wake_warp"/>
       <ListOption id="2" displayName="wake_off" screenReaderText="wake_off" icon="opt_wake_off"/>
