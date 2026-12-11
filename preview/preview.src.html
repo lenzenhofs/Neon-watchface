@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Pulse Watchface</title>
+<meta name="claude:search" content="Live-Vorschau eines digitalen Watchfaces für die Pixel Watch 4 mit Uhrzeit, Sekundenring, Datum, Wetter, Puls, Schritten, Akku und Wecker-Shortcut. Man wählt die Akzentfarbe, schaltet den Always-on-Modus und tippt auf Bereiche, um zu sehen, welche App sich öffnet. Dunkle, runde Uhr im Neon-Stil, ähnlich einem Wear-OS-Zifferblatt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal gadget shown off
+   IDEA a product page for the watch face itself, the face is the hero
+   PICTURE the live, ticking watch in its round housing, every tap target clickable
+   COLOUR OLED black ground in both themes, white ink, the chosen accent leads, coral and green for health and battery
+   TYPE Google Sans Flex (the watch's own lettering) + Inter
+   LAYOUT laptop: watch left, controls and tap map right; phone: title, watch, controls, list */
+:root{color-scheme:dark;--bg:#07080a;--ink:#f3f5f8;--mut:#9aa0aa;--line:#1d2026;--panel:#0f1115;--acc:#00e5ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 clamp(34px,5vw,50px)/1.05 "Google Sans Flex","Inter",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:600 26px/1.15 "Google Sans Flex","Inter",sans-serif;margin:0 0 14px}
+.lead{color:var(--mut);margin:0 0 28px;max-width:60ch}
+.first{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.watch{position:relative;width:min(100%,520px);aspect-ratio:1;margin:0 auto}
+.watch::before{content:"";position:absolute;inset:-5%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#3a3f47,#15171b 55%,#0a0b0d);box-shadow:0 30px 60px #0008,inset 0 2px 3px #fff2}
+.watch::after{content:"";position:absolute;right:-8.5%;top:44%;width:4.5%;height:12%;border-radius:6px;background:linear-gradient(90deg,#2a2e34,#4a4f57)}
+#face{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:#000;display:block}
+#face .tap{cursor:pointer}
+#face .tap:hover .hl,#face .tap:focus .hl{opacity:1}
+#face .hl{opacity:0;transition:opacity .15s}
+#face text{font-family:"Google Sans Flex","Inter",sans-serif}
+.toast{position:absolute;left:50%;bottom:-2%;transform:translate(-50%,0);background:var(--ink);color:#000;font-weight:600;padding:8px 16px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2}
+.toast.on{opacity:1}
+.ctl{display:grid;gap:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{color:var(--mut);font-size:14px;margin-bottom:8px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;outline-offset:3px}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 4px var(--bg)}
+.tg{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.tg[aria-pressed=true]{background:var(--acc);color:#000;border-color:var(--acc)}
+ul.map{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ul.map li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+ul.map b{font-weight:600}
+ul.map span{color:var(--mut);font-size:14px;display:block}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:5px;background:var(--d)}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;counter-reset:s}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps b{display:block;margin-bottom:4px}
+.steps p{margin:0;color:var(--mut);font-size:15px}
+code{background:#16191e;padding:2px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:#0f1115;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px}
+@media(max-width:820px){.first{grid-template-columns:minmax(0,1fr)}.watch{width:min(86vw,440px)}}
+@media(prefers-reduced-motion:reduce){.toast,#face .hl{transition:none}}
+body.shot .band:not(.hero),body.shot .ctl,body.shot h1,body.shot .lead,body.shot .toast{display:none}
+body.shot .watch::before,body.shot .watch::after{display:none}
+body.shot .band{padding:0}
+</style>
+</head>
+<body>
+<section class="band hero">
+  <div class="wrap">
+    <h1>Neon Pulse</h1>
+    <p class="lead">Digitales Watchface für die Pixel Watch 4. Tippe auf die Uhr, um zu sehen, was sich öffnet.</p>
+    <div class="first">
+      <div class="watch">
+        <svg id="face" viewBox="0 0 450 450" role="img" aria-label="Watchface-Vorschau"></svg>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+      <div class="ctl">
+        <div>
+          <div class="lbl">Akzentfarbe (auf der Uhr: Zifferblatt lange drücken, Anpassen)</div>
+          <div class="row" id="themes"></div>
+        </div>
+        <div class="row">
+          <button class="tg" id="amb" aria-pressed="false">Always-on-Display</button>
+        </div>
+        <div>
+          <div class="lbl">Was du antippen kannst</div>
+          <ul class="map" id="map"></ul>
+          <div class="note">Werte in der Vorschau sind Beispielwerte; auf der Uhr kommen sie live vom Gerät.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#0b0c0f">
+  <div class="wrap">
+    <h2>Auf die Uhr bringen</h2>
+    <div class="steps">
+      <div><b>1. Android Studio</b><p>Installieren und den Ordner <code>NeonPulseWatchFace</code> öffnen. Gradle lädt alles Nötige selbst.</p></div>
+      <div><b>2. Uhr verbinden</b><p>Auf der Uhr Entwickleroptionen an (7× auf Build-Nummer), dann „Debugging über WLAN“ und „Neues Gerät koppeln“.</p></div>
+      <div><b>3. Koppeln</b><p>In Android Studio unter Geräte „Pair using Wi-Fi“ oder per Terminal mit dem Code von der Uhr.</p></div>
+      <div><b>4. Installieren</b><p>Run-Konfiguration „watchface“ starten, danach Zifferblatt lange drücken und Neon Pulse wählen.</p></div>
+    </div>
+<pre>adb pair 192.168.x.x:PORT        # Code von der Uhr eingeben
+adb connect 192.168.x.x:PORT
+./gradlew :watchface:installDebug</pre>
+  </div>
+</section>
+<script>
+{
+const ICONS = __ICONS__;
+const THEMES = [["Cyan","#00e5ff","#0b4b55"],["Limette","#b8ff3d","#3d5517"],["Orange","#ff8a3d","#5c3015"],["Magenta","#ff4fd8","#5a1d4d"],["Eisweiß","#e6eeff","#3a404c"]];
+const CORAL="#ff5470",GREEN="#3ddc84",TRACK="#23262d",CHIP="#0e1014",MUT="#9aa0aa";
+const S={theme:0,amb:false};
+const sample={hr:72,steps:6840,stepPct:.68,batt:81,temp:4,hi:6,lo:-1,sun:"16:21",notes:3};
+const svg=document.getElementById("face");
+const toast=document.getElementById("toast");
+const rad=d=>(d-90)*Math.PI/180;
+const pt=(cx,cy,r,d)=>[cx+r*Math.cos(rad(d)),cy+r*Math.sin(rad(d))];
+function arc(cx,cy,r,a0,a1){if(a1-a0>=359.9)a1=a0+359.9;const[x0,y0]=pt(cx,cy,r,a0),[x1,y1]=pt(cx,cy,r,a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`}
+const icon=(id,x,y,s,c)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c}" mask="url(#m-${id})"/>`;
+const masks=Object.keys(ICONS).map(k=>`<mask id="m-${k}" maskContentUnits="objectBoundingBox"><image href="${ICONS[k]}" width="1" height="1"/></mask>`).join("");
+function chip(cx,cy,r,col,pct,ic,val,small){
+  const i=r*.04+1.5,rr=r-i-(small?1.5:2.5),w=small?3:5;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${CHIP}"/>
+  <path d="${arc(cx,cy,rr,-140,140)}" stroke="${TRACK}" stroke-width="${w}" fill="none" stroke-linecap="round"/>
+  ${pct==null?"":`<path d="${arc(cx,cy,rr,-140,-140+280*pct)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${pct===1?.43:1}"/>`}
+  ${icon(ic,cx-(small?10:12),cy-r+r*.40-(small?0:0),small?20:24,col)}
+  <text x="${cx}" y="${cy+r*.26}" fill="#fff" font-size="${small?15:21}" font-weight="600" text-anchor="middle" dominant-baseline="central">${val}</text>`;
+}
+const TAPS=[
+  {id:"date",name:"Datum",what:"öffnet den Kalender",col:()=>THEMES[S.theme][1],shape:'<rect x="105" y="44" width="240" height="44" rx="22"/>'},
+  {id:"wx",name:"Wetter",what:"öffnet die Wetter-App (einmalig im Editor einstellen)",col:()=>"#ffffff",shape:'<rect x="122" y="84" width="220" height="46" rx="23"/>'},
+  {id:"hr",name:"Puls",what:"öffnet die Pulsmessung (Komplikation, austauschbar)",col:()=>CORAL,shape:'<circle cx="112" cy="294" r="45"/>'},
+  {id:"steps",name:"Schritte",what:"öffnet Fitbit-Schritte (Komplikation, austauschbar)",col:()=>THEMES[S.theme][1],shape:'<circle cx="225" cy="294" r="45"/>'},
+  {id:"batt",name:"Akku",what:"öffnet den Akkustatus",col:()=>GREEN,shape:'<circle cx="338" cy="294" r="45"/>'},
+  {id:"left",name:"Shortcut links",what:"frei wählbar, Standard: Sonnenauf-/untergang",col:()=>THEMES[S.theme][1],shape:'<circle cx="150" cy="380" r="33"/>'},
+  {id:"alarm",name:"Wecker",what:"öffnet die Wecker-App zum Stellen",col:()=>THEMES[S.theme][1],shape:'<circle cx="225" cy="380" r="33"/>'},
+  {id:"right",name:"Shortcut rechts",what:"frei wählbar, Standard: ungelesene Mitteilungen",col:()=>THEMES[S.theme][1],shape:'<circle cx="300" cy="380" r="33"/>'}
+];
+function draw(){
+  const [,A,AD]=THEMES[S.theme],n=new Date(),s=n.getSeconds(),amb=S.amb;
+  const hh=String(n.getHours()).padStart(2,"0"),mm=String(n.getMinutes()).padStart(2,"0"),ss=String(s).padStart(2,"0");
+  let t="";
+  for(let i=0;i<60;i++){const maj=i%5===0,[x0,y0]=pt(225,225,maj?206.5:212.5,i*6),[x1,y1]=pt(225,225,221.5,i*6);
+    const on=!amb&&i<=s;t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${on?A:(maj?"#6b717c":"#2c3038")}" stroke-width="${maj?4:2.6}"/>`}
+  const [dx,dy]=pt(225,225,217,s*6);
+  const wd=n.toLocaleDateString("de-DE",{weekday:"short"}).toUpperCase(),mo=n.toLocaleDateString("de-DE",{month:"short"}).toUpperCase();
+  let g=`<defs>${masks}</defs>${t}${amb?"":`<circle cx="${dx}" cy="${dy}" r="5" fill="${A}"/>`}
+  <text x="225" y="66" fill="${A}" font-size="25" font-weight="600" letter-spacing="2" text-anchor="middle" dominant-baseline="central">${wd}  ${n.getDate()}. ${mo}</text>
+  <text x="179" y="188" fill="#fff" opacity="${amb?.84:1}" font-size="112" font-weight="500" text-anchor="middle" dominant-baseline="central">${hh}:${mm}</text>`;
+  if(!amb){
+    g+=`${icon("wx_partly_day",132,90,34,"#fff")}
+    <text x="174" y="108" fill="#fff" font-size="27" font-weight="600" dominant-baseline="central">${sample.temp}°</text>
+    <text x="236" y="108" fill="${MUT}" font-size="18" dominant-baseline="central">${sample.hi}° / ${sample.lo}°</text>
+    <text x="334" y="198" fill="${A}" font-size="40" font-weight="500" dominant-baseline="central">${ss}</text>
+    ${chip(112,294,42,CORAL,1,"ic_heart",sample.hr)}
+    ${chip(225,294,42,A,sample.stepPct,"ic_steps",sample.steps.toLocaleString("de-DE"))}
+    ${chip(338,294,42,GREEN,sample.batt/100,"ic_battery",sample.batt+"%")}
+    ${chip(150,380,30,A,null,"ic_sun",sample.sun,true)}
+    <circle cx="225" cy="380" r="29" fill="${CHIP}" stroke="${A}" stroke-width="2"/>${icon("ic_alarm",211,366,28,A)}
+    ${chip(300,380,30,A,null,"ic_bell",sample.notes,true)}`;
+    g+=TAPS.map(k=>`<g class="tap" tabindex="0" role="button" aria-label="${k.name}: ${k.what}" data-id="${k.id}"><g class="hl" fill="none" stroke="${k.col()}" stroke-width="2" stroke-dasharray="5 5">${k.shape}</g><g fill="transparent">${k.shape}</g></g>`).join("");
+  } else {
+    g+=TAPS.slice(0,1).map(k=>`<g class="tap" tabindex="0" role="button" aria-label="${k.name}: ${k.what}" data-id="${k.id}"><g fill="transparent">${k.shape}</g></g>`).join("");
+  }
+  svg.innerHTML=g;
+}
+let tt;
+function tap(id){const k=TAPS.find(x=>x.id===id);if(!k)return;toast.textContent=`${k.name}: ${k.what}`;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),2600)}
+svg.addEventListener("click",e=>{const g=e.target.closest(".tap");if(g)tap(g.dataset.id)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".tap");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tap(g.dataset.id)}});
+const th=document.getElementById("themes");
+function setTheme(i){S.theme=i;document.documentElement.style.setProperty("--acc",THEMES[i][1]);th.querySelectorAll(".sw").forEach((b,j)=>b.setAttribute("aria-pressed",j===i));renderMap();draw()}
+th.innerHTML=THEMES.map((t,i)=>`<button class="sw" style="--c:${t[1]}" aria-label="${t[0]}" title="${t[0]}" aria-pressed="${i===0}" data-i="${i}"></button>`).join("");
+th.addEventListener("click",e=>{const b=e.target.closest(".sw");if(b)setTheme(+b.dataset.i)});
+const ab=document.getElementById("amb");
+ab.addEventListener("click",()=>{S.amb=!S.amb;ab.setAttribute("aria-pressed",S.amb);draw()});
+function renderMap(){document.getElementById("map").innerHTML=TAPS.map(k=>`<li><i class="dot" style="--d:${k.col()}"></i><div><b>${k.name}</b><span>${k.what}</span></div></li>`).join("")}
+if(location.hash==="#shot"){document.body.classList.add("shot");const n=new Date();n.setHours(10,8,32);Date=class extends Date{constructor(){super(n)}}}
+renderMap();draw();
+if(!document.body.classList.contains("shot"))setInterval(draw,1000);
+}
+</script>
+</body>
+</html>

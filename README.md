@@ -1,0 +1,71 @@
+# Neon Pulse – Watchface für die Pixel Watch 4
+
+Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Watch 4 läuft mit Wear OS 6 und nimmt nur noch Watchfaces in diesem Format an. Es läuft auch auf der Pixel Watch 2 und 3, sobald dort Wear OS 5 installiert ist.
+
+![Vorschau](watchface/src/main/res/drawable-nodpi/preview.png)
+
+## Was drauf ist
+
+| Bereich | Anzeige | Antippen öffnet |
+|---|---|---|
+| Außenring | Sekunden: die Striche leuchten nacheinander auf, dazu ein Punkt | – |
+| Oben | Datum (z. B. FR. 11. DEZ.) | **Kalender** |
+| Darunter | Wetter: Icon, aktuelle Temperatur, Höchst-/Tiefstwert | **Wetter-App** (einmalig einstellen, siehe unten) |
+| Mitte | Uhrzeit groß, **Sekunden** in der Akzentfarbe | – |
+| Kreis links | **Puls** (Komplikation, Standard: Herzfrequenz) | Pulsmessung |
+| Kreis Mitte | **Schritte** mit Ring für den Fortschritt zum Tagesziel | Schritte-App (Fitbit) |
+| Kreis rechts | **Akku** in %, Ring grün, gelb mit Blitz beim Laden, rot ab 20 % | Akkustatus |
+| Unten links | Shortcut, frei wählbar (Standard: Sonnenauf-/untergang) | gewählte App |
+| Unten Mitte | **Wecker**-Button | Wecker-App |
+| Unten rechts | Shortcut, frei wählbar (Standard: ungelesene Mitteilungen) | gewählte App |
+
+**Anpassen auf der Uhr:** Zifferblatt lange drücken → *Anpassen*:
+- **Akzentfarbe:** Cyan, Limette, Orange, Magenta, Eisweiß
+- **Wetter antippen** (einmalig): Im Editor das Feld über der Wetterzeile auswählen (heißt „Wetter antippen“) und dort die Komplikation **„Wetter“ der Wetter-App** wählen. Das Feld bleibt unsichtbar, die Wetteranzeige sieht also genauso aus wie vorher. Antippen öffnet danach die Wetter-App.
+- **Komplikationen:** Puls, Schritte und die beiden Shortcuts lassen sich auf jede App und jede Komplikation umstellen, z. B. Wetter, Timer, Stoppuhr, Google Wallet oder Spotify.
+
+**Always-on-Display:** Es bleiben nur Uhrzeit, Datum und die dunklen Minutenstriche sichtbar. Das spart Akku, und Sekunden werden im Ruhemodus vom System ohnehin nicht angezeigt.
+
+## Installation (einmalig etwa 20 Minuten)
+
+Ein Watchface ist eine kleine App. Ohne Play Store kommt sie per **Android Studio** und WLAN-Debugging auf die Uhr.
+
+1. **Android Studio** installieren: <https://developer.android.com/studio>.
+2. In Android Studio *Open* wählen und diesen Ordner `NeonPulseWatchFace` öffnen. Gradle lädt beim ersten Mal SDK und Plugins (das dauert ein paar Minuten). Wenn nach einem fehlenden SDK gefragt wird, auf *Install* klicken.
+3. **Auf der Uhr die Entwickleroptionen einschalten:** *Einstellungen → System → Info → Versionen* und **7× auf „Build-Nummer“ tippen**.
+4. *Einstellungen → Entwickleroptionen*: **ADB-Debugging** und **Debugging über WLAN** einschalten. Uhr und Computer müssen im selben WLAN sein.
+5. *Debugging über WLAN → Neues Gerät koppeln*: Die Uhr zeigt einen Code sowie IP und Port an.
+6. In Android Studio *Device Manager → Pair Devices Using Wi-Fi → Pair using pairing code*. Alternativ im Terminal:
+   ```bash
+   adb pair 192.168.x.x:PORT          # Port und Code vom Kopplungsbildschirm
+   adb connect 192.168.x.x:PORT       # Port vom Hauptbildschirm "Debugging über WLAN"
+   ```
+7. Installieren: oben in Android Studio die Run-Konfiguration **watchface** und die Uhr auswählen, dann ▶ drücken. Oder im Terminal:
+   ```bash
+   ./gradlew :watchface:installDebug
+   ```
+   Falls Android Studio „Default Activity not found“ meldet: *Edit Configurations → Launch: Nothing*. Ein Watchface hat keine Activity, das ist normal.
+8. Auf der Uhr das Zifferblatt lange drücken, nach rechts wischen, **„+“** antippen und **Neon Pulse** auswählen.
+
+Beim ersten Start fragt die Uhr eventuell nach dem Zugriff auf Puls- und Aktivitätsdaten. Hier bitte **Erlauben** wählen.
+
+## Selbst ändern
+
+Die Datei `watchface/src/main/res/raw/watchface.xml` wird erzeugt. Änderungen bitte im Skript vornehmen:
+
+```bash
+python3 tools/make_icons.py         # Icons neu zeichnen (braucht Pillow)
+python3 tools/build_watchface.py    # watchface.xml neu erzeugen
+python3 preview/build_preview.py    # Vorschau-Seite preview/index.html neu bauen
+```
+
+- Farben der Themes: `THEMES` oben in `tools/build_watchface.py`
+- Standard-Apps der Shortcuts: die Aufrufe von `slot(3, …)` und `slot(4, …)` in `build()`. Möglich sind z. B. `NEXT_EVENT`, `WORLD_CLOCK`, `SUNRISE_SUNSET`, `UNREAD_NOTIFICATION_COUNT`, `DAY_OF_WEEK` und `APP_SHORTCUT`.
+- `preview/index.html` im Browser öffnen: Live-Vorschau mit Farbwahl und Always-on-Modus.
+
+## Gut zu wissen
+
+- **Warum die Wetter-App über eine Komplikation geöffnet wird:** Das Watch Face Format kann direkt nur feste System-Apps öffnen (Kalender, Wecker, Akku, Puls, Telefon, Nachrichten, Musik, Einstellungen). Eine Komplikation öffnet beim Antippen dagegen immer die App, von der sie stammt. Eine Voreinstellung ab Werk ginge nur mit dem genauen internen Namen der Wetter-Komplikation. Den kannst du mit `adb shell pm list packages | grep -i weather` herausfinden. Danach lässt er sich in `weather_tap_slot()` als `primaryProvider` eintragen.
+- **Wetter** kommt vom Wetterdienst des Systems. Bleibt die Anzeige bei „--°“, einmal die Wetter-App auf der Uhr öffnen und den Standortzugriff erlauben.
+- **Schritte-Ring:** Wenn die Schritte-Komplikation keinen eigenen Fortschritt mitliefert, zeigt der Ring den Tageszielwert des Systems (`STEP_PERCENT`). Stellst du den mittleren Kreis auf etwas anderes als Schritte um, zeigt der Ring in diesem Fall trotzdem den Schritte-Fortschritt.
+- Die XML-Datei wurde gegen die offiziellen WFF-Schemas von Google geprüft. Ein Test auf einer echten Uhr steht noch aus. Sollte etwas verrutscht aussehen, lassen sich die Positionen in `tools/build_watchface.py` leicht anpassen.

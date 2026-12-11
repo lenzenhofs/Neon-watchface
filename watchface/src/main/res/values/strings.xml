@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_face_name">Neon Pulse</string>
+
+    <string name="accent_label">Akzentfarbe</string>
+    <string name="theme_cyan">Cyan</string>
+    <string name="theme_lime">Limette</string>
+    <string name="theme_orange">Orange</string>
+    <string name="theme_magenta">Magenta</string>
+    <string name="theme_ice">Eisweiß</string>
+
+    <string name="slot_heart">Puls</string>
+    <string name="slot_steps">Schritte</string>
+    <string name="slot_left">Shortcut links</string>
+    <string name="slot_right">Shortcut rechts</string>
+    <string name="slot_weather">Wetter antippen</string>
+</resources>

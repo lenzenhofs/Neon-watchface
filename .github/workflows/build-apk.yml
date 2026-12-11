@@ -1,0 +1,45 @@
+name: APK bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: APK bauen
+        run: |
+          chmod +x gradlew
+          ./gradlew :watchface:assembleDebug --no-daemon
+
+      - name: APK umbenennen
+        run: cp watchface/build/outputs/apk/debug/watchface-debug.apk NeonPulse.apk
+
+      - name: Als Build-Artefakt speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeonPulse-apk
+          path: NeonPulse.apk
+
+      - name: Release "latest" aktualisieren (Download vom Handy)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest NeonPulse.apk \
+            --title "Neon Pulse (aktueller Build)" \
+            --notes "Automatisch gebaut aus ${GITHUB_SHA::7}. APK herunterladen und mit Bugjaeger oder Wear Installer 2 auf die Uhr installieren."

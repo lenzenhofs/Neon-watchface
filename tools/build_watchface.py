@@ -1,0 +1,389 @@
+"""Erzeugt watchface/src/main/res/raw/watchface.xml (Watch Face Format v2).
+
+Aufruf:  python3 tools/build_watchface.py
+Layout: 450 x 450 Raster, Mittelpunkt (225, 225).
+"""
+import math
+import os
+from xml.sax.saxutils import escape, quoteattr
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "watchface", "src", "main", "res", "raw", "watchface.xml")
+
+C = 225
+ACCENT = "[CONFIGURATION.accent.0]"
+ACCENT_DIM = "[CONFIGURATION.accent.1]"
+CORAL = "#FFFF5470"
+GREEN = "#FF3DDC84"
+RED = "#FFFF4545"
+YELLOW = "#FFFFD54A"
+TRACK = "#FF23262D"
+CHIP = "#FF0E1014"
+MUTED = "#FF9AA0AA"
+FONT = "SYNC_TO_DEVICE"
+
+THEMES = [  # id, Anzeigename-Ressource, Akzent, Akzent gedimmt
+    ("0", "theme_cyan", "#FF00E5FF", "#FF0B4B55"),
+    ("1", "theme_lime", "#FFB8FF3D", "#FF3D5517"),
+    ("2", "theme_orange", "#FFFF8A3D", "#FF5C3015"),
+    ("3", "theme_magenta", "#FFFF4FD8", "#FF5A1D4D"),
+    ("4", "theme_ice", "#FFE6EEFF", "#FF3A404C"),
+]
+
+
+INT_ATTRS = {"x", "y", "width", "height"}
+
+
+def a(**kw):
+    """Attribute als String. Positions-/Größenangaben müssen im WFF ganzzahlig sein
+    (Ausnahme: Formen innerhalb von PartDraw, dort werden Floats erlaubt)."""
+    out = []
+    for k, v in kw.items():
+        if k in INT_ATTRS and isinstance(v, float):
+            v = int(round(v))
+        out.append(f"{k}={quoteattr(str(v))}")
+    return " ".join(out)
+
+
+def ambient_hide():
+    return '<Variant mode="AMBIENT" target="alpha" value="0"/>'
+
+
+def text(x, y, w, h, template, params, size, color="#FFFFFFFF", weight="NORMAL", align="CENTER",
+         tint=None, upper=False, letter_spacing=None, name=None):
+    ps = "".join(f"<Parameter expression={quoteattr(p)}/>" for p in params)
+    tpl = f"<Template><![CDATA[{template}]]>{ps}</Template>"
+    if upper:
+        tpl = f"<Upper>{tpl}</Upper>"
+    extra = {}
+    if tint:
+        extra["tintColor"] = tint
+    if name:
+        extra["name"] = name
+    ls = f' letterSpacing="{letter_spacing}"' if letter_spacing is not None else ""
+    return (f"<PartText {a(x=x, y=y, width=w, height=h, **extra)}>"
+            f"<Text align=\"{align}\" ellipsis=\"TRUE\">"
+            f"<Font family=\"{FONT}\" size=\"{size}\" color=\"{color}\" weight=\"{weight}\"{ls}>{tpl}</Font>"
+            f"</Text></PartText>")
+
+
+def image(x, y, w, h, resource, tint=None):
+    extra = {"tintColor": tint} if tint else {}
+    return f"<PartImage {a(x=x, y=y, width=w, height=h, **extra)}><Image resource={quoteattr(resource)}/></PartImage>"
+
+
+def ring(size, inset, thickness, color, end_expr=None, start=-140, sweep=280, cap="ROUND"):
+    """Arc in einem size x size Feld. end_expr: Ausdruck 0..1 für den Füllstand."""
+    d = size - 2 * inset
+    end = start + sweep
+    transform = ""
+    if end_expr is not None:
+        transform = f"<Transform target=\"endAngle\" value={quoteattr(f'{start} + {sweep} * clamp({end_expr}, 0, 1)')}/>"
+    return (f"<PartDraw {a(x=0, y=0, width=size, height=size)}>"
+            f"<Arc {a(centerX=size / 2, centerY=size / 2, width=d, height=d, startAngle=start, endAngle=end)}>"
+            f"<Stroke {a(color=color, thickness=thickness, cap=cap)}/>{transform}</Arc></PartDraw>")
+
+
+def disc(size, fill, stroke=None, stroke_w=2):
+    s = f"<Stroke {a(color=stroke, thickness=stroke_w)}/>" if stroke else ""
+    h = stroke_w / 2 if stroke else 0
+    return (f"<PartDraw {a(x=0, y=0, width=size, height=size)}>"
+            f"<Ellipse {a(x=h, y=h, width=size - 2 * h, height=size - 2 * h)}><Fill color=\"{fill}\"/>{s}</Ellipse>"
+            f"</PartDraw>")
+
+
+# --------------------------------------------------------------------------
+# Ziffernring: Minuten-/Sekundenstriche als gestrichelte Bögen
+# --------------------------------------------------------------------------
+
+def dashed_arc(r, thickness, color, every, dash, end_expr=None, name="ticks"):
+    circ = 2 * math.pi * r
+    step = circ * every / 60.0
+    gap = step - dash
+    phase = step - dash / 2  # Strich mittig auf der Position
+    d = 2 * r
+    transform = f"<Transform target=\"endAngle\" value={quoteattr(end_expr)}/>" if end_expr else ""
+    end = 360 if end_expr is None else 0
+    return (f"<PartDraw {a(name=name, x=0, y=0, width=450, height=450)}>"
+            f"<Arc {a(centerX=C, centerY=C, width=d, height=d, startAngle=-dash / 2 / circ * 360, endAngle=end)}>"
+            f"<Stroke {a(color=color, thickness=thickness, dashIntervals=f'{dash:.2f} {gap:.2f}', dashPhase=f'{0:.2f}')}/>"
+            f"{transform}</Arc></PartDraw>")
+
+
+def tick_ring():
+    out = []
+    out.append(dashed_arc(217, 9, "#FF2C3038", 1, 2.6, name="SekundenStriche"))
+    out.append(dashed_arc(214, 15, "#FF6B717C", 5, 4.0, name="FuenfMinutenStriche"))
+    # Fortschritt: bisherige Sekunden leuchten in der Akzentfarbe
+    prog = dashed_arc(217, 9, ACCENT, 1, 2.6, end_expr="[SECOND] * 6 + 1", name="SekundenFortschritt")
+    head = (f"<PartDraw {a(name='SekundenPunkt', x=0, y=0, width=450, height=450)}>"
+            f"<Transform target=\"angle\" value=\"[SECOND] * 6\"/>"
+            f"<Ellipse {a(x=C - 5, y=3, width=10, height=10)}><Fill color=\"{ACCENT}\"/></Ellipse></PartDraw>")
+    out.append(f"<Group {a(name='SekundenRing', x=0, y=0, width=450, height=450)}>{ambient_hide()}{prog}{head}</Group>")
+    return "".join(out)
+
+
+# --------------------------------------------------------------------------
+# Komplikationen (rund)
+# --------------------------------------------------------------------------
+
+def complication_body(size, ring_color, fallback_icon=None, short_ring_expr=None, big=True):
+    """Gibt die <Complication>-Elemente für einen runden Slot zurück."""
+    icon_sz = 24 if big else 20
+    val_sz = 21 if big else 16
+    inset = 4 if big else 3
+    thick = 5 if big else 3
+    cx = size / 2
+    out = []
+
+    def icon_and_text():
+        # Icon (falls vorhanden) oben, Text darunter
+        icon_y = size * 0.20
+        text_y = size * 0.46
+        text_h = size * 0.34
+        fb = (image(cx - icon_sz / 2, icon_y, icon_sz, icon_sz, fallback_icon, tint=ring_color)
+              if fallback_icon else "")
+        return (
+            "<Condition><Expressions>"
+            "<Expression name=\"hasIcon\"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>"
+            "</Expressions>"
+            "<Compare expression=\"hasIcon\">"
+            + image(cx - icon_sz / 2, icon_y, icon_sz, icon_sz, "[COMPLICATION.MONOCHROMATIC_IMAGE]", tint=ring_color)
+            + text(size * 0.12, text_y, size * 0.76, text_h, "%s", ["[COMPLICATION.TEXT]"], val_sz, weight="SEMI_BOLD")
+            + "</Compare><Default>"
+            + (fb + text(size * 0.12, text_y, size * 0.76, text_h, "%s", ["[COMPLICATION.TEXT]"], val_sz, weight="SEMI_BOLD")
+               if fallback_icon else
+               text(size * 0.1, size * 0.30, size * 0.8, size * 0.40, "%s", ["[COMPLICATION.TEXT]"], val_sz + 2, weight="SEMI_BOLD"))
+            + "</Default></Condition>"
+        )
+
+    base = disc(size, CHIP)
+    track = ring(size, inset, thick, TRACK)
+
+    # SHORT_TEXT
+    if short_ring_expr:
+        sring = ring(size, inset, thick, ring_color, short_ring_expr)
+    else:
+        sring = ring(size, inset, thick, ring_color)
+        sring = sring.replace("<PartDraw ", "<PartDraw alpha=\"110\" ", 1)
+    out.append(f"<Complication type=\"SHORT_TEXT\">{base}{track}{sring}{icon_and_text()}</Complication>")
+
+    # RANGED_VALUE
+    rexpr = ("([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / "
+             "([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN])")
+    out.append(f"<Complication type=\"RANGED_VALUE\">{base}{track}{ring(size, inset, thick, ring_color, rexpr)}"
+               f"{icon_and_text()}</Complication>")
+
+    # GOAL_PROGRESS
+    gexpr = "[COMPLICATION.GOAL_PROGRESS_VALUE] / [COMPLICATION.GOAL_PROGRESS_TARGET_VALUE]"
+    out.append(f"<Complication type=\"GOAL_PROGRESS\">{base}{track}{ring(size, inset, thick, ring_color, gexpr)}"
+               f"{icon_and_text()}</Complication>")
+
+    # MONOCHROMATIC_IMAGE
+    isz = size * 0.46
+    out.append(f"<Complication type=\"MONOCHROMATIC_IMAGE\">{disc(size, CHIP, ring_color, 2)}"
+               f"{image(cx - isz / 2, cx - isz / 2, isz, isz, '[COMPLICATION.MONOCHROMATIC_IMAGE]', tint=ring_color)}"
+               f"</Complication>")
+
+    # SMALL_IMAGE
+    isz = size * 0.62
+    out.append(f"<Complication type=\"SMALL_IMAGE\">{disc(size, CHIP, ring_color, 2)}"
+               f"{image(cx - isz / 2, cx - isz / 2, isz, isz, '[COMPLICATION.SMALL_IMAGE]')}</Complication>")
+
+    # EMPTY: dezenter Platzhalter mit "+"
+    out.append(f"<Complication type=\"EMPTY\">{disc(size, CHIP, TRACK, 2)}"
+               f"{text(0, size * 0.25, size, size * 0.5, '%s', ['\"+\"'], size * 0.36, color=MUTED)}</Complication>")
+    return "".join(out)
+
+
+def slot(slot_id, name_res, x, y, size, provider, provider_type, ring_color, **kw):
+    types = "SHORT_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY"
+    return (f"<ComplicationSlot {a(slotId=slot_id, displayName=name_res, x=x, y=y, width=size, height=size, supportedTypes=types, isCustomizable='TRUE')}>"
+            f"<DefaultProviderPolicy {a(defaultSystemProvider=provider, defaultSystemProviderType=provider_type)}/>"
+            f"<BoundingOval {a(x=0, y=0, width=size, height=size, outlinePadding=3)}/>"
+            f"{ambient_hide()}"
+            f"{complication_body(size, ring_color, **kw)}"
+            f"</ComplicationSlot>")
+
+
+# --------------------------------------------------------------------------
+# Feste Elemente
+# --------------------------------------------------------------------------
+
+def date_block():
+    # Tippen öffnet den Kalender
+    return (f"<Group {a(name='Datum_TippKalender', x=105, y=44, width=240, height=44)}>"
+            f"<Launch target=\"CALENDAR\"/>"
+            + text(0, 4, 240, 36, "%s  %s. %s", ["[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]"], 25,
+                   color=ACCENT, weight="SEMI_BOLD", upper=True, letter_spacing=0.08)
+            + "</Group>")
+
+
+def weather_block():
+    def icon_font(prefix):
+        return (f"<PartText {a(x=0, y=0, width=34, height=34)}><Text>"
+                f"<BitmapFont family=\"{prefix}\" size=\"34\"><Template><![CDATA[%s]]>"
+                f"<Parameter expression=\"[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0\"/>"
+                f"</Template></BitmapFont></Text></PartText>")
+
+    available = (
+        f"<Group {a(name='WetterIcon', x=0, y=0, width=34, height=34)}>"
+        "<Condition><Expressions><Expression name=\"isDay\">[WEATHER.IS_DAY]</Expression></Expressions>"
+        f"<Compare expression=\"isDay\">{icon_font('wx_day')}</Compare>"
+        f"<Default>{icon_font('wx_night')}</Default></Condition></Group>"
+        + text(42, 0, 62, 34, "%s°", ["[WEATHER.TEMPERATURE]"], 27, weight="SEMI_BOLD", align="START")
+        + text(104, 3, 96, 30, "%s° / %s°", ["[WEATHER.TEMPERATURE_HIGH]", "[WEATHER.TEMPERATURE_LOW]"], 18,
+               color=MUTED, align="START")
+    )
+    missing = (image(0, 0, 34, 34, "wx_unknown", tint=MUTED)
+               + text(42, 0, 150, 34, "%s°", ['"--"'], 27, color=MUTED, align="START"))
+    return (f"<Group {a(name='Wetter', x=132, y=90, width=200, height=34)}>{ambient_hide()}"
+            "<Condition><Expressions>"
+            "<Expression name=\"wetterDa\">[WEATHER.IS_AVAILABLE]</Expression>"
+            "</Expressions>"
+            f"<Compare expression=\"wetterDa\">{available}</Compare>"
+            f"<Default>{missing}</Default></Condition></Group>")
+
+
+def weather_tap_slot():
+    """Unsichtbares Tippfeld über der Wetterzeile.
+
+    Das Watch Face Format kann per <Launch> nur feste System-Ziele öffnen (Kalender,
+    Wecker, Akku ...), eine Wetter-App gehört nicht dazu. Eine Komplikation öffnet
+    beim Antippen aber immer die App ihres Anbieters. Diese Komplikation zeichnet
+    nichts; die Wetteranzeige darunter bleibt unverändert. Auf der Uhr einmal
+    im Editor die Komplikation "Wetter" der Wetter-App auswählen.
+    """
+    types = "SHORT_TEXT LONG_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY"
+    empty = "".join(f"<Complication type=\"{t}\"/>" for t in types.split())
+    x, y, w, h = 122, 84, 220, 46
+    return (f"<ComplicationSlot {a(slotId=5, displayName='slot_weather', x=x, y=y, width=w, height=h, supportedTypes=types, isCustomizable='TRUE')}>"
+            f"<DefaultProviderPolicy {a(defaultSystemProvider='EMPTY', defaultSystemProviderType='EMPTY')}/>"
+            f"<BoundingRoundBox {a(x=0, y=0, width=w, height=h, cornerRadius=h / 2, outlinePadding=2)}/>"
+            f"{empty}</ComplicationSlot>")
+
+
+def clock_block():
+    return (
+        f"<DigitalClock {a(x=20, y=124, width=318, height=124)}>"
+        "<Variant mode=\"AMBIENT\" target=\"alpha\" value=\"215\"/>"
+        f"<TimeText {a(format='hh:mm', hourFormat='SYNC_TO_DEVICE', align='CENTER', x=0, y=0, width=318, height=124)}>"
+        f"<Font family=\"{FONT}\" size=\"112\" color=\"#FFFFFFFF\" weight=\"MEDIUM\"/></TimeText>"
+        "</DigitalClock>"
+        f"<Group {a(name='Sekunden', x=334, y=168, width=70, height=56)}>{ambient_hide()}"
+        f"<DigitalClock {a(x=0, y=0, width=70, height=56)}>"
+        f"<TimeText {a(format='ss', align='START', x=0, y=0, width=70, height=56)}>"
+        f"<Font family=\"{FONT}\" size=\"40\" color=\"{ACCENT}\" weight=\"MEDIUM\"/></TimeText>"
+        "</DigitalClock></Group>"
+    )
+
+
+def battery_chip(x, y, size=84):
+    pct = "[BATTERY_PERCENT] / 100"
+    inset, thick, cx = 4, 5, size / 2
+
+    def ring_in(color):
+        return ring(size, inset, thick, color, pct)
+
+    icon = (
+        "<Condition><Expressions>"
+        "<Expression name=\"laedt\">[BATTERY_CHARGING_STATUS]</Expression>"
+        "<Expression name=\"leer\">[BATTERY_PERCENT] &lt;= 20</Expression>"
+        "</Expressions>"
+        f"<Compare expression=\"laedt\">{ring_in(YELLOW)}{image(cx - 12, size * 0.20, 24, 24, 'ic_bolt', tint=YELLOW)}</Compare>"
+        f"<Compare expression=\"leer\">{ring_in(RED)}{image(cx - 12, size * 0.20, 24, 24, 'ic_battery', tint=RED)}</Compare>"
+        f"<Default>{ring_in(GREEN)}{image(cx - 12, size * 0.20, 24, 24, 'ic_battery', tint=GREEN)}</Default>"
+        "</Condition>"
+    )
+    return (f"<Group {a(name='Akku_TippStatus', x=x, y=y, width=size, height=size)}>"
+            f"<Launch target=\"BATTERY_STATUS\"/>{ambient_hide()}"
+            f"{disc(size, CHIP)}{ring(size, inset, thick, TRACK)}{icon}"
+            + text(size * 0.12, size * 0.46, size * 0.76, size * 0.34, "%s%s", ["[BATTERY_PERCENT]", "\"%\""], 21, weight="SEMI_BOLD")
+            + "</Group>")
+
+
+def alarm_button(x, y, size=60):
+    isz = 28
+    return (f"<Group {a(name='Wecker_TippAlarm', x=x, y=y, width=size, height=size)}>"
+            f"<Launch target=\"ALARM\"/>{ambient_hide()}"
+            f"{disc(size, CHIP, ACCENT, 2)}"
+            f"{image(size / 2 - isz / 2, size / 2 - isz / 2, isz, isz, 'ic_alarm', tint=ACCENT)}"
+            "</Group>")
+
+
+def bitmap_fonts():
+    codes = {  # WEATHER.CONDITION -> Icon (Tag, Nacht)
+        0: ("wx_unknown", "wx_unknown"),
+        1: ("wx_clear_day", "wx_clear_night"),
+        2: ("wx_cloudy", "wx_cloudy"),
+        3: ("wx_fog", "wx_fog"),
+        4: ("wx_heavy_rain", "wx_heavy_rain"),
+        5: ("wx_heavy_snow", "wx_heavy_snow"),
+        6: ("wx_rain", "wx_rain"),
+        7: ("wx_snow", "wx_snow"),
+        8: ("wx_clear_day", "wx_clear_night"),
+        9: ("wx_thunder", "wx_thunder"),
+        10: ("wx_sleet", "wx_sleet"),
+        11: ("wx_snow", "wx_snow"),
+        12: ("wx_rain", "wx_rain"),
+        13: ("wx_mist", "wx_mist"),
+        14: ("wx_partly_day", "wx_partly_night"),
+        15: ("wx_windy", "wx_windy"),
+    }
+    out = ["<BitmapFonts>"]
+    for fam, idx in (("wx_day", 0), ("wx_night", 1)):
+        out.append(f"<BitmapFont name=\"{fam}\">")
+        for code, res in codes.items():
+            tag = "Character" if code < 10 else "Word"
+            out.append(f"<{tag} name=\"{code}\" resource=\"{res[idx]}\" width=\"96\" height=\"96\"/>")
+        out.append("</BitmapFont>")
+    out.append("</BitmapFonts>")
+    return "".join(out)
+
+
+def user_config():
+    opts = "".join(f"<ColorOption id=\"{i}\" displayName=\"{n}\" colors=\"{c1} {c2}\"/>" for i, n, c1, c2 in THEMES)
+    return (f"<UserConfigurations><ColorConfiguration id=\"accent\" displayName=\"accent_label\" "
+            f"defaultValue=\"0\">{opts}</ColorConfiguration></UserConfigurations>")
+
+
+def build():
+    chip, small = 84, 60
+    row_y = 294 - chip // 2
+    bottom_y = 380 - small // 2
+    scene = (
+        "<Scene backgroundColor=\"#FF000000\">"
+        + tick_ring()
+        + date_block()
+        + weather_block()
+        + weather_tap_slot()
+        + clock_block()
+        # Chip-Reihe: Puls | Schritte | Akku
+        + slot(1, "slot_heart", 112 - chip // 2, row_y, chip, "HEART_RATE", "SHORT_TEXT", CORAL,
+               fallback_icon="ic_heart")
+        + slot(2, "slot_steps", C - chip // 2, row_y, chip, "STEP_COUNT", "SHORT_TEXT", ACCENT,
+               short_ring_expr="[STEP_PERCENT] / 100")
+        + battery_chip(338 - chip // 2, row_y, chip)
+        # Untere Reihe: Shortcut | Wecker | Shortcut
+        + slot(3, "slot_left", 150 - small // 2, bottom_y, small, "SUNRISE_SUNSET", "SHORT_TEXT", ACCENT, big=False)
+        + alarm_button(C - small // 2, bottom_y, small)
+        + slot(4, "slot_right", 300 - small // 2, bottom_y, small, "UNREAD_NOTIFICATION_COUNT", "SHORT_TEXT", ACCENT,
+               big=False)
+        + "</Scene>"
+    )
+    xml = (
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+        "<!-- Automatisch erzeugt von tools/build_watchface.py - Änderungen bitte dort vornehmen. -->\n"
+        "<WatchFace width=\"450\" height=\"450\">"
+        "<Metadata key=\"CLOCK_TYPE\" value=\"DIGITAL\"/>"
+        "<Metadata key=\"PREVIEW_TIME\" value=\"10:08:32\"/>"
+        + user_config() + bitmap_fonts() + scene +
+        "</WatchFace>\n"
+    )
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write(xml)
+    print("geschrieben:", os.path.abspath(OUT))
+
+
+if __name__ == "__main__":
+    build()
