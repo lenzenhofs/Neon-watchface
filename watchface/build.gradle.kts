@@ -9,6 +9,9 @@ android {
 
     defaultConfig {
         applicationId = "de.neonpulse.watchface"
+        // Testvarianten (-PnpVariant=a) bekommen ein eigenes Paket und lassen sich
+        // parallel zur normalen Version installieren.
+        (project.findProperty("npVariant") as String?)?.let { applicationIdSuffix = ".test$it" }
         // Wetterdaten brauchen Watch Face Format v2 -> ab Wear OS 5 (API 34).
         // Die Pixel Watch 4 läuft mit Wear OS 6 und ist damit abgedeckt.
         minSdk = 34

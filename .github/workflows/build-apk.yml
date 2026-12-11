@@ -33,17 +33,35 @@ jobs:
       - name: APK umbenennen
         run: cp watchface/build/outputs/apk/debug/watchface-debug.apk NeonPulse.apk
 
+      # Testvarianten für die Fehlersuche: eigenes Paket, eigener Name, parallel installierbar.
+      #   A = ohne Bewegungssensor, B = ohne Weck-Animation, C = ohne beides
+      - name: Testvarianten bauen
+        run: |
+          build_variant() {
+            v="$1"; name="$2"; shift 2
+            git checkout -- watchface/src/main/res
+            python3 tools/build_watchface.py "$@"
+            sed -i "s|<string name=\"watch_face_name\">[^<]*</string>|<string name=\"watch_face_name\">$name</string>|" \
+              watchface/src/main/res/values/strings.xml
+            ./gradlew :watchface:assembleDebug -PnpVariant="$v" --no-daemon -q
+            cp watchface/build/outputs/apk/debug/watchface-debug.apk "NeonPulse-Test-${v^^}.apk"
+          }
+          build_variant a "NP Test A (ohne Bewegung)" --no-motion
+          build_variant b "NP Test B (ohne Animation)" --no-wake
+          build_variant c "NP Test C (ohne beides)" --no-motion --no-wake
+          git checkout -- watchface/src/main/res
+
       - name: Als Build-Artefakt speichern
         uses: actions/upload-artifact@v4
         with:
           name: NeonPulse-apk
-          path: NeonPulse.apk
+          path: NeonPulse*.apk
 
       - name: Release "latest" aktualisieren (Download vom Handy)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest NeonPulse.apk \
+          gh release create latest NeonPulse.apk NeonPulse-Test-A.apk NeonPulse-Test-B.apk NeonPulse-Test-C.apk \
             --title "Neon Pulse (aktueller Build)" \
             --notes "Automatisch gebaut aus ${GITHUB_SHA::7}. APK herunterladen und mit Bugjaeger oder Wear Installer 2 auf die Uhr installieren."

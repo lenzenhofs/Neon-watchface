@@ -5,11 +5,18 @@ Layout: 450 x 450 Raster, Mittelpunkt (225, 225).
 """
 import math
 import os
+import sys
 from xml.sax.saxutils import escape, quoteattr
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "watchface", "src", "main", "res", "raw", "watchface.xml")
 
 C = 225
+
+# Testvarianten (nur für die Fehlersuche, siehe .github/workflows/build-apk.yml):
+#   --no-motion  ohne Bewegungssensor (keine Gyro-Elemente, Ring und Uhrzeit fest)
+#   --no-wake    ohne Weck-Animation
+NO_MOTION = "--no-motion" in sys.argv
+NO_WAKE = "--no-wake" in sys.argv
 ACCENT = "[CONFIGURATION.accent.0]"
 ACCENT_DIM = "[CONFIGURATION.accent.1]"
 CORAL = "#FFFF5470"
@@ -386,6 +393,9 @@ def charge_layer(oid):
 
 def motion_back():
     """Lichtschein, Ring (verschoben, gedreht, aufgeladen) und Uhrzeit, je nach Einstellung."""
+    if NO_MOTION:
+        return (f"<Group {a(name='Ring', x=0, y=0, width=450, height=450)}>{tick_ring()}</Group>"
+                f"<Group {a(name='Uhrzeit', x=0, y=0, width=450, height=450)}>{clock_block()}</Group>")
     opts = ""
     for oid, _, ring_px, clock_px, glint_px, glint_a, rot, charge in MOTION:
         glint = ""
@@ -411,6 +421,8 @@ def wake_animation():
     Die Frames sind weiß (tools/make_icons.py) und werden in der Akzentfarbe
     eingefärbt. Vor und nach dem Abspielen ist die Animation unsichtbar.
     """
+    if NO_WAKE:
+        return ""
     opts = ""
     for oid, _, prefix, count, fps in WAKE_STYLES:
         inner = ""
@@ -541,8 +553,8 @@ def user_config():
     colors = "".join(f"<ColorOption id=\"{i}\" displayName=\"{n}\" colors=\"{c1} {c2}\"/>" for i, n, c1, c2 in THEMES)
     return ("<UserConfigurations>"
             f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
-            + lst("wakeAnim", "wake_label", WAKE_STYLES)
-            + lst("motion", "motion_label", MOTION)
+            + ("" if NO_WAKE else lst("wakeAnim", "wake_label", WAKE_STYLES))
+            + ("" if NO_MOTION else lst("motion", "motion_label", MOTION))
             + lst("aodTime", "aod_time_label", AOD_TIME)
             + lst("aodLayout", "aod_layout_label", AOD_LAYOUT)
             + "<BooleanConfiguration id=\"aodRing\" displayName=\"aod_ring_label\" screenReaderText=\"aod_ring_label\" "
