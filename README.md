@@ -62,6 +62,14 @@ Ein Watchface ist eine kleine App. Ohne Play Store kommt sie per **Android Studi
 
 Beim ersten Start fragt die Uhr eventuell nach dem Zugriff auf Puls- und Aktivitätsdaten. Hier bitte **Erlauben** wählen.
 
+## Updates
+
+Jede Version auf GitHub (Release „latest“, Datei `NeonPulse.apk`) ist mit demselben festen Schlüssel (`watchface/neonpulse.keystore`) signiert und hat eine höhere Versionsnummer. Neue Versionen lassen sich deshalb **einfach drüber installieren**, z. B. mit Bugjaeger oder Wear Installer 2, ohne vorher zu deinstallieren. Die Einstellungen bleiben dabei erhalten.
+
+Nur **einmalig** beim Wechsel von einer älteren Version (vor dem festen Schlüssel) muss die alte Version deinstalliert werden: `pm uninstall de.neonpulse.watchface`.
+
+Das Repo ist öffentlich, der Schlüssel ist also nicht geheim. Für ein privat installiertes Zifferblatt ist das unkritisch, da eine fremde Version trotzdem erst per ADB auf die Uhr gebracht werden müsste.
+
 ## Selbst ändern
 
 Die Datei `watchface/src/main/res/raw/watchface.xml` wird erzeugt. Änderungen bitte im Skript vornehmen:
