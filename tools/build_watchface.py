@@ -139,24 +139,29 @@ def complication_body(size, ring_color, fallback_icon=None, short_ring_expr=None
     out = []
 
     def icon_and_text():
-        # Icon (falls vorhanden) oben, Text darunter
+        # Icon oben, Text darunter; jedes Element nur, wenn die Komplikation es liefert
         icon_y = size * 0.20
         text_y = size * 0.46
         text_h = size * 0.34
+        icon = image(cx - icon_sz / 2, icon_y, icon_sz, icon_sz, "[COMPLICATION.MONOCHROMATIC_IMAGE]", tint=ring_color)
         fb = (image(cx - icon_sz / 2, icon_y, icon_sz, icon_sz, fallback_icon, tint=ring_color)
               if fallback_icon else "")
+        val = text(size * 0.12, text_y, size * 0.76, text_h, "%s", ["[COMPLICATION.TEXT]"], val_sz, weight="SEMI_BOLD")
+        val_mid = text(size * 0.1, size * 0.30, size * 0.8, size * 0.40, "%s", ["[COMPLICATION.TEXT]"], val_sz + 2,
+                       weight="SEMI_BOLD")
+        icon_mid = image(cx - icon_sz * 0.7, cx - icon_sz * 0.7, icon_sz * 1.4, icon_sz * 1.4,
+                         "[COMPLICATION.MONOCHROMATIC_IMAGE]", tint=ring_color)
         return (
             "<Condition><Expressions>"
-            "<Expression name=\"hasIcon\"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>"
+            "<Expression name=\"iconText\"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null && [COMPLICATION.TEXT] != null]]></Expression>"
+            "<Expression name=\"nurIcon\"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>"
+            "<Expression name=\"nurText\"><![CDATA[[COMPLICATION.TEXT] != null]]></Expression>"
             "</Expressions>"
-            "<Compare expression=\"hasIcon\">"
-            + image(cx - icon_sz / 2, icon_y, icon_sz, icon_sz, "[COMPLICATION.MONOCHROMATIC_IMAGE]", tint=ring_color)
-            + text(size * 0.12, text_y, size * 0.76, text_h, "%s", ["[COMPLICATION.TEXT]"], val_sz, weight="SEMI_BOLD")
-            + "</Compare><Default>"
-            + (fb + text(size * 0.12, text_y, size * 0.76, text_h, "%s", ["[COMPLICATION.TEXT]"], val_sz, weight="SEMI_BOLD")
-               if fallback_icon else
-               text(size * 0.1, size * 0.30, size * 0.8, size * 0.40, "%s", ["[COMPLICATION.TEXT]"], val_sz + 2, weight="SEMI_BOLD"))
-            + "</Default></Condition>"
+            f"<Compare expression=\"iconText\">{icon}{val}</Compare>"
+            f"<Compare expression=\"nurIcon\">{icon_mid}</Compare>"
+            f"<Compare expression=\"nurText\">{(fb + val) if fallback_icon else val_mid}</Compare>"
+            + (f"<Default>{fb}</Default>" if fb else "")
+            + "</Condition>"
         )
 
     base = disc(size, CHIP)
@@ -274,7 +279,11 @@ def weather_slot():
         "<Condition><Expressions>"
         "<Expression name=\"hatText\"><![CDATA[[COMPLICATION.TEXT] != null]]></Expression>"
         "</Expressions><Compare expression=\"hatText\">"
+        + "<Condition><Expressions>"
+        + "<Expression name=\"wxIcon\"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>"
+        + "</Expressions><Compare expression=\"wxIcon\">"
         + image(0, 0, 34, 34, "[COMPLICATION.MONOCHROMATIC_IMAGE]", tint="#FFFFFFFF")
+        + "</Compare></Condition>"
         + text(42, 0, 158, 34, "%s", ["[COMPLICATION.TEXT]"], 27, weight="SEMI_BOLD", align="START")
         + f"</Compare><Default>{missing}</Default></Condition>"
     )
@@ -358,22 +367,16 @@ def gyro(px, invert=False):
 def motion_back():
     """Hintergrund: Lichtschein + Striche/Sekundenring, je nach Einstellung bewegt."""
     opts = ""
-    for oid, _, ring_px, _, glint_px, glint_a in MOTION:
+    for oid, _, ring_px, clock_px, glint_px, glint_a in MOTION:
         glint = ""
         if glint_px:
             glint = (f"<Group {a(name='Lichtschein' + oid, x=75, y=75, width=300, height=300, alpha=glint_a)}>"
                      f"{gyro(glint_px, invert=True)}{ambient_hide()}"
                      f"{image(0, 0, 300, 300, 'glint', tint=ACCENT)}</Group>")
         ring = f"<Group {a(name='Ring' + oid, x=0, y=0, width=450, height=450)}>{gyro(ring_px)}{tick_ring()}</Group>"
-        opts += f"<ListOption id=\"{oid}\"><Group {a(name='Hinten' + oid, x=0, y=0, width=450, height=450)}>{glint}{ring}</Group></ListOption>"
-    return f"<ListConfiguration id=\"motion\">{opts}</ListConfiguration>"
-
-
-def motion_clock():
-    opts = ""
-    for oid, _, _, clock_px, _, _ in MOTION:
-        opts += (f"<ListOption id=\"{oid}\"><Group {a(name='Uhrzeit' + oid, x=0, y=0, width=450, height=450)}>"
-                 f"{gyro(clock_px, invert=True)}{clock_block()}</Group></ListOption>")
+        clock = (f"<Group {a(name='Uhrzeit' + oid, x=0, y=0, width=450, height=450)}>"
+                 f"{gyro(clock_px, invert=True)}{clock_block()}</Group>")
+        opts += f"<ListOption id=\"{oid}\"><Group {a(name='Bewegung' + oid, x=0, y=0, width=450, height=450)}>{glint}{ring}{clock}</Group></ListOption>"
     return f"<ListConfiguration id=\"motion\">{opts}</ListConfiguration>"
 
 
@@ -526,7 +529,6 @@ def build():
         + wake_animation()
         + date_slot()
         + weather_slot()
-        + motion_clock()
         + aod_clock()
         + aod_extras()
         # Chip-Reihe: Puls | Schritte | Akku
