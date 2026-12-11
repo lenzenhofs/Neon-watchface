@@ -49,17 +49,32 @@ jobs:
           build_variant d "NP Test D (minimal)" --minimal
           git checkout -- watchface/src/main/res
 
+      # Kontrolle: Googles offizielles Beispiel "Complications" (Farbauswahl + Komplikationen),
+      # unverändert gebaut. Lässt es sich auf der Uhr ebenfalls nicht umstellen, liegt das
+      # Problem nicht am Neon-Pulse-Zifferblatt.
+      - name: Kontrolle - Google-Beispiel bauen
+        continue-on-error: true
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/android/wear-os-samples.git /tmp/wos
+          git -C /tmp/wos sparse-checkout set WatchFaceFormat/Complications
+          cd /tmp/wos/WatchFaceFormat/Complications
+          chmod +x gradlew
+          ./gradlew :watchface:assembleDebug --no-daemon -q
+          cp watchface/build/outputs/apk/debug/watchface-debug.apk "$GITHUB_WORKSPACE/Kontrolle-Google-Beispiel.apk"
+
       - name: Als Build-Artefakt speichern
         uses: actions/upload-artifact@v4
         with:
           name: NeonPulse-apk
-          path: NeonPulse*.apk
+          path: |
+            NeonPulse*.apk
+            Kontrolle*.apk
 
       - name: Release "latest" aktualisieren (Download vom Handy)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest NeonPulse.apk NeonPulse-Test-D.apk \
+          gh release create latest $(ls NeonPulse*.apk Kontrolle*.apk 2>/dev/null) \
             --title "Neon Pulse (aktueller Build)" \
             --notes "Automatisch gebaut aus ${GITHUB_SHA::7}. APK herunterladen und mit Bugjaeger oder Wear Installer 2 auf die Uhr installieren."
