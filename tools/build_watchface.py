@@ -335,6 +335,48 @@ WAKE_STYLES = [  # id, Anzeigename, Frame-Präfix, Anzahl, Bilder/s
 ]
 
 
+# --------------------------------------------------------------------------
+# Bewegungseffekt (Beschleunigungssensor): Ring und Uhrzeit verschieben sich beim
+# Neigen gegeneinander, ein Lichtschein wandert wie eine Spiegelung übers Glas.
+# --------------------------------------------------------------------------
+MOTION = [  # id, Anzeigename, Ring px, Uhrzeit px, Lichtschein px, Lichtschein-Deckkraft
+    ("0", "motion_parallax", 6, 3, 90, 70),
+    ("1", "motion_strong", 12, 6, 150, 115),
+    ("2", "motion_off", 0, 0, 0, 0),
+]
+
+
+def gyro(px, invert=False):
+    if not px:
+        return ""
+    sgn = "-" if invert else ""
+    fx = f"{sgn}({px} / 60) * clamp([ACCELEROMETER_ANGLE_X], -60, 60)"
+    fy = f"{sgn}({px} / 60) * clamp([ACCELEROMETER_ANGLE_Y], -60, 60)"
+    return f"<Gyro x={quoteattr(fx)} y={quoteattr(fy)}/>"
+
+
+def motion_back():
+    """Hintergrund: Lichtschein + Striche/Sekundenring, je nach Einstellung bewegt."""
+    opts = ""
+    for oid, _, ring_px, _, glint_px, glint_a in MOTION:
+        glint = ""
+        if glint_px:
+            glint = (f"<Group {a(name='Lichtschein' + oid, x=75, y=75, width=300, height=300, alpha=glint_a)}>"
+                     f"{gyro(glint_px, invert=True)}{ambient_hide()}"
+                     f"{image(0, 0, 300, 300, 'glint', tint=ACCENT)}</Group>")
+        ring = f"<Group {a(name='Ring' + oid, x=0, y=0, width=450, height=450)}>{gyro(ring_px)}{tick_ring()}</Group>"
+        opts += f"<ListOption id=\"{oid}\"><Group {a(name='Hinten' + oid, x=0, y=0, width=450, height=450)}>{glint}{ring}</Group></ListOption>"
+    return f"<ListConfiguration id=\"motion\">{opts}</ListConfiguration>"
+
+
+def motion_clock():
+    opts = ""
+    for oid, _, _, clock_px, _, _ in MOTION:
+        opts += (f"<ListOption id=\"{oid}\"><Group {a(name='Uhrzeit' + oid, x=0, y=0, width=450, height=450)}>"
+                 f"{gyro(clock_px, invert=True)}{clock_block()}</Group></ListOption>")
+    return f"<ListConfiguration id=\"motion\">{opts}</ListConfiguration>"
+
+
 def wake_animation():
     """Animation beim Aufwachen aus dem Always-on-Modus (ON_VISIBLE), wählbar im Editor.
 
@@ -466,6 +508,7 @@ def user_config():
     return ("<UserConfigurations>"
             f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
             + lst("wakeAnim", "wake_label", WAKE_STYLES)
+            + lst("motion", "motion_label", MOTION)
             + lst("aodTime", "aod_time_label", AOD_TIME)
             + lst("aodLayout", "aod_layout_label", AOD_LAYOUT)
             + "<BooleanConfiguration id=\"aodRing\" displayName=\"aod_ring_label\" defaultValue=\"TRUE\"/>"
@@ -478,12 +521,12 @@ def build():
     bottom_y = 380 - small // 2
     scene = (
         "<Scene backgroundColor=\"#FF000000\">"
-        + tick_ring()
+        + motion_back()
         + aod_ring()
         + wake_animation()
         + date_slot()
         + weather_slot()
-        + clock_block()
+        + motion_clock()
         + aod_clock()
         + aod_extras()
         # Chip-Reihe: Puls | Schritte | Akku

@@ -274,7 +274,21 @@ def make_warp_frames():
         _save_alpha(_glow(line, 5 * k, 1.5), sz, f"warp_{i:02d}")
 
 
+def make_glint():
+    """Weicher Lichtschein für den Bewegungseffekt (wird per Neigung verschoben)."""
+    from PIL import ImageFilter
+    sz = 300
+    a = Image.new("L", (sz, sz), 0)
+    d = ImageDraw.Draw(a)
+    d.ellipse([60, 95, 240, 205], fill=255)          # etwas flach, wie eine Spiegelung
+    a = a.filter(ImageFilter.GaussianBlur(38))
+    im = Image.new("RGBA", (sz, sz), (255, 255, 255, 0))
+    im.putalpha(a)
+    im.save(os.path.join(OUT, "glint.png"), optimize=True)
+
+
 if __name__ == "__main__":
+    make_glint()
     for f in os.listdir(OUT):
         if f.startswith(("wake_", "cockpit_", "warp_")):
             os.remove(os.path.join(OUT, f))

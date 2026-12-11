@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neon Pulse Watchface</title>
-<meta name="claude:search" content="Live-Vorschau eines digitalen Watchfaces für die Pixel Watch 4 mit Uhrzeit, Sekundenring, Datum, Wetter, Puls, Schritten, Akku, frei wählbaren Shortcuts, wählbarer Weck-Animation (Cockpit, Warp) und einstellbarem Always-on-Display. Man wählt die Akzentfarbe, schaltet den Always-on-Modus und tippt auf Bereiche, um zu sehen, welche App sich öffnet. Dunkle, runde Uhr im Neon-Stil, ähnlich einem Wear-OS-Zifferblatt.">
+<meta name="claude:search" content="Live-Vorschau eines digitalen Watchfaces für die Pixel Watch 4 mit Uhrzeit, Sekundenring, Datum, Wetter, Puls, Schritten, Akku, frei wählbaren Shortcuts, wählbarer Weck-Animation (Cockpit, Warp), Bewegungseffekt beim Neigen und einstellbarem Always-on-Display. Man wählt die Akzentfarbe, schaltet den Always-on-Modus und tippt auf Bereiche, um zu sehen, welche App sich öffnet. Dunkle, runde Uhr im Neon-Stil, ähnlich einem Wear-OS-Zifferblatt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap" rel="stylesheet">
@@ -81,6 +81,10 @@ body.shot .band{padding:0}
           <div class="row" id="wake"></div>
         </div>
         <div>
+          <div class="lbl">Bewegungseffekt (Maus oder Finger über die Uhr bewegen = Handgelenk neigen)</div>
+          <div class="row" id="motion"></div>
+        </div>
+        <div>
           <div class="lbl">Always-on-Display</div>
           <div class="row"><button class="tg" id="amb" aria-pressed="false">Always-on zeigen</button><button class="tg" id="ring" aria-pressed="true">Minutenring</button></div>
           <div class="row" id="aodTime" style="margin-top:10px"></div>
@@ -114,7 +118,9 @@ adb connect 192.168.x.x:PORT
 const ICONS = __ICONS__;
 const THEMES = [["Cyan","#00e5ff","#0b4b55"],["Limette","#b8ff3d","#3d5517"],["Orange","#ff8a3d","#5c3015"],["Magenta","#ff4fd8","#5a1d4d"],["Eisweiß","#e6eeff","#3a404c"]];
 const CORAL="#ff5470",GREEN="#3ddc84",TRACK="#23262d",CHIP="#0e1014",MUT="#9aa0aa";
-const S={theme:0,amb:false,wake:0,aodTime:0,aodLayout:0,aodRing:true};
+const S={theme:0,amb:false,wake:0,aodTime:0,aodLayout:0,aodRing:true,motion:0};
+const MOTION=[[6,3,90,70],[12,6,150,115],[0,0,0,0]];
+const tilt={x:0,y:0};
 const sample={hr:72,steps:6840,stepPct:.68,batt:81,temp:4,hi:6,lo:-1,sun:"16:21",notes:3};
 const svg=document.getElementById("face");
 const toast=document.getElementById("toast");
@@ -178,14 +184,17 @@ function draw(){
   const [dx,dy]=pt(225,225,217,s*6);
   const wd=n.toLocaleDateString("de-DE",{weekday:"short"}).toUpperCase(),mo=n.toLocaleDateString("de-DE",{month:"short"}).toUpperCase();
   const date=`<text x="225" y="66" fill="${A}" font-size="25" font-weight="600" letter-spacing="2" text-anchor="middle" dominant-baseline="central">${wd}  ${n.getDate()}. ${mo}</text>`;
-  let g=`<defs>${masks}<filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>${t}`;
+  const [rp,cp,gp,ga]=MOTION[S.motion],mv=(p,inv)=>`translate(${(inv?-1:1)*p*tilt.x} ${(inv?-1:1)*p*tilt.y})`;
+  let g=`<defs>${masks}<filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><radialGradient id="gli"><stop offset="0" stop-color="${A}"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient></defs>`;
+  if(amb)g+=t;
   if(!amb){
-    g+=`<circle cx="${dx}" cy="${dy}" r="5" fill="${A}"/>${wake(A)}${date}
-    <text x="179" y="188" fill="#fff" font-size="112" font-weight="500" text-anchor="middle" dominant-baseline="central">${hh}:${mm}</text>
+    if(gp)g+=`<ellipse cx="${225-gp*tilt.x}" cy="${225-gp*tilt.y}" rx="140" ry="95" fill="url(#gli)" opacity="${ga/255}"/>`;
+    g+=`<g transform="${mv(rp)}">${t}<circle cx="${dx}" cy="${dy}" r="5" fill="${A}"/></g>${wake(A)}${date}
+    <g transform="${mv(cp,1)}"><text x="179" y="188" fill="#fff" font-size="112" font-weight="500" text-anchor="middle" dominant-baseline="central">${hh}:${mm}</text>
+    <text x="334" y="198" fill="${A}" font-size="40" font-weight="500" dominant-baseline="central">${ss}</text></g>
     ${icon("wx_partly_day",132,90,34,"#fff")}
     <text x="174" y="108" fill="#fff" font-size="27" font-weight="600" dominant-baseline="central">${sample.temp}°</text>
     <text x="236" y="108" fill="${MUT}" font-size="18" dominant-baseline="central">${sample.hi}° / ${sample.lo}°</text>
-    <text x="334" y="198" fill="${A}" font-size="40" font-weight="500" dominant-baseline="central">${ss}</text>
     ${chip(112,294,42,CORAL,1,"ic_heart",sample.hr)}
     ${chip(225,294,42,A,sample.stepPct,"ic_steps",sample.steps.toLocaleString("de-DE"))}
     ${chip(338,294,42,GREEN,sample.batt/100,"ic_battery",sample.batt+"%")}
@@ -215,12 +224,15 @@ function setAmb(v){S.amb=v;ab.setAttribute("aria-pressed",v);ab.textContent=v?"A
 ab.addEventListener("click",()=>setAmb(!S.amb));
 const rb=document.getElementById("ring");
 rb.addEventListener("click",()=>{S.aodRing=!S.aodRing;rb.setAttribute("aria-pressed",S.aodRing);setAmb(true)});
-const SEGS=[["wake","wake",["Cockpit","Warp","Aus"]],["aodTime","aodTime",["Gedimmt","Umriss","Akzentfarbe"]],["aodLayout","aodLayout",["Uhrzeit + Datum","Plus Akku & Wetter","Nur Uhrzeit"]]];
+const SEGS=[["motion","motion",["Parallax","Stark","Aus"]],["wake","wake",["Cockpit","Warp","Aus"]],["aodTime","aodTime",["Gedimmt","Umriss","Akzentfarbe"]],["aodLayout","aodLayout",["Uhrzeit + Datum","Plus Akku & Wetter","Nur Uhrzeit"]]];
 for(const[id,key,opts]of SEGS){const el=document.getElementById(id);
   const paint=()=>el.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===S[key]));
   el.innerHTML=opts.map((o,j)=>`<button class="tg" data-j="${j}">${o}</button>`).join("");paint();
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=+b.dataset.j;paint();
-    if(key==="wake"){if(S.amb)setAmb(false);else playWake()}else setAmb(true)})}
+    if(key==="motion"){if(S.amb)setAmb(false);else draw()}else if(key==="wake"){if(S.amb)setAmb(false);else playWake()}else setAmb(true)})}
+const wt=document.querySelector(".watch");
+wt.addEventListener("pointermove",e=>{const r=wt.getBoundingClientRect();tilt.x=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));tilt.y=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));if(!S.amb)draw()});
+wt.addEventListener("pointerleave",()=>{tilt.x=tilt.y=0;if(!S.amb)draw()});
 function renderMap(){document.getElementById("map").innerHTML=TAPS.map(k=>`<li><i class="dot" style="--d:${k.col()}"></i><div><b>${k.name}</b><span>${k.what}</span></div></li>`).join("")}
 if(location.hash==="#shot"){document.body.classList.add("shot");const n=new Date();n.setHours(10,8,32);Date=class extends Date{constructor(){super(n)}}}
 renderMap();draw();
