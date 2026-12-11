@@ -338,8 +338,8 @@ def battery_chip(x, y, size=84):
 
 
 WAKE_STYLES = [  # id, Anzeigename, Frame-Präfix, Anzahl, Bilder/s
-    ("0", "wake_cockpit", "cockpit", 22, 30),
-    ("1", "wake_warp", "warp", 20, 28),
+    ("0", "wake_cockpit", "cockpit", 16, 22),
+    ("1", "wake_warp", "warp", 14, 20),
     ("2", "wake_off", None, 0, 0),
 ]
 
@@ -528,18 +528,25 @@ def bitmap_fonts():
 
 
 def user_config():
+    # Jede Liste und jede Option bekommt ein eigenes Symbol (opt_*.png, tools/make_icons.py).
+    # Ohne Symbol rendert der Editor für jede Option eine Vorschau des ganzen Zifferblatts
+    # (inkl. Animation und Bewegungssensor) und bleibt dabei auf "Wird geladen" hängen.
     def lst(cid, label, options, default="0"):
-        o = "".join(f"<ListOption id=\"{i}\" displayName=\"{n}\"/>" for i, n, *_ in options)
-        return f"<ListConfiguration id=\"{cid}\" displayName=\"{label}\" defaultValue=\"{default}\">{o}</ListConfiguration>"
+        o = "".join(f"<ListOption id=\"{i}\" displayName=\"{n}\" screenReaderText=\"{n}\" icon=\"opt_{n}\"/>"
+                    for i, n, *_ in options)
+        icon = "opt_" + label.replace("_label", "")
+        return (f"<ListConfiguration id=\"{cid}\" displayName=\"{label}\" screenReaderText=\"{label}\" "
+                f"icon=\"{icon}\" defaultValue=\"{default}\">{o}</ListConfiguration>")
 
     colors = "".join(f"<ColorOption id=\"{i}\" displayName=\"{n}\" colors=\"{c1} {c2}\"/>" for i, n, c1, c2 in THEMES)
     return ("<UserConfigurations>"
-            f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
+            f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
             + lst("wakeAnim", "wake_label", WAKE_STYLES)
             + lst("motion", "motion_label", MOTION)
             + lst("aodTime", "aod_time_label", AOD_TIME)
             + lst("aodLayout", "aod_layout_label", AOD_LAYOUT)
-            + "<BooleanConfiguration id=\"aodRing\" displayName=\"aod_ring_label\" defaultValue=\"TRUE\"/>"
+            + "<BooleanConfiguration id=\"aodRing\" displayName=\"aod_ring_label\" screenReaderText=\"aod_ring_label\" "
+            "icon=\"opt_aod_ring\" defaultValue=\"TRUE\"/>"
             + "</UserConfigurations>")
 
 

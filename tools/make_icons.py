@@ -178,8 +178,12 @@ if __name__ == "__main__":
 #               Auto-Cockpits reihum auf und laufen dann wieder aus.
 #   warp_XX:    Lichtstreifen schießen aus der Mitte nach außen (Warp-Sprung).
 # --------------------------------------------------------------------------
-COCKPIT_FRAMES = 22
-WARP_FRAMES = 20
+COCKPIT_FRAMES = 16
+WARP_FRAMES = 14
+# Kleine Frames (werden auf der Uhr auf 450 px skaliert): wenig Speicher, damit
+# der Zifferblatt-Editor die Vorschau schnell laden kann.
+COCKPIT_SIZE = 300
+WARP_SIZE = 240
 
 
 def _glow(line, radius, gain=1.8):
@@ -201,7 +205,7 @@ def _ease_out(x):
 
 
 def make_cockpit_frames():
-    n, sz, ss = COCKPIT_FRAMES, 450, 2
+    n, sz, ss = COCKPIT_FRAMES, COCKPIT_SIZE, 3
     big = sz * ss
     c = big / 2
     k = big / 450.0
@@ -237,7 +241,7 @@ def make_cockpit_frames():
 
 def make_warp_frames():
     import random
-    n, sz, ss = WARP_FRAMES, 360, 2
+    n, sz, ss = WARP_FRAMES, WARP_SIZE, 3
     big = sz * ss
     c = big / 2
     k = big / 450.0
@@ -301,6 +305,121 @@ def make_ring_glow():
     im.save(os.path.join(OUT, "ring_glow.png"), optimize=True)
 
 
+# --------------------------------------------------------------------------
+# Symbole für die Auswahllisten im Zifferblatt-Editor ("Anpassen").
+# Ohne eigene Symbole muss die Uhr für jede Option ein Vorschaubild des ganzen
+# Zifferblatts rendern; das hat den Editor auf "Wird geladen" hängen lassen.
+# --------------------------------------------------------------------------
+OPT = 96
+CY = (0, 229, 255, 255)
+DIM = (70, 78, 90, 255)
+BG = (20, 23, 29, 255)
+
+
+def _opt_canvas():
+    s = 4
+    img = Image.new("RGBA", (OPT * s, OPT * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, OPT * s - 1, OPT * s - 1], fill=BG)
+    return img, d, s
+
+
+def _opt_save(img, name):
+    img.resize((OPT, OPT), Image.LANCZOS).save(os.path.join(OUT, name + ".png"), optimize=True)
+
+
+def _ticks(d, s, lit, total=24, r0=30, r1=40, col_on=CY, col_off=DIM):
+    c = OPT * s / 2
+    for i in range(total):
+        ang = math.radians(i * 360 / total - 90)
+        col = col_on if i < lit else col_off
+        d.line([c + r0 * s * math.cos(ang), c + r0 * s * math.sin(ang),
+                c + r1 * s * math.cos(ang), c + r1 * s * math.sin(ang)], fill=col, width=3 * s)
+
+
+def _slash(d, s):
+    d.line([26 * s, 70 * s, 70 * s, 26 * s], fill=(255, 84, 112, 255), width=6 * s)
+
+
+def _arc_arrow(d, s, start, end, r=28, col=CY, w=5):
+    c = OPT * s / 2
+    d.arc([c - r * s, c - r * s, c + r * s, c + r * s], start, end, fill=col, width=w * s)
+    a = math.radians(end)
+    hx, hy = c + r * s * math.cos(a), c + r * s * math.sin(a)
+    tx, ty = -math.sin(a), math.cos(a)            # Tangente in Drehrichtung
+    nx, ny = math.cos(a), math.sin(a)
+    L = 11 * s
+    d.polygon([(hx + tx * L, hy + ty * L), (hx + nx * L * 0.7, hy + ny * L * 0.7),
+               (hx - nx * L * 0.7, hy - ny * L * 0.7)], fill=col)
+
+
+def _bolt(d, s, cx=48, cy=48, k=1.0, col=(255, 213, 74, 255)):
+    pts = [(2, -16), (-8, 2), (0, 2), (-3, 16), (9, -3), (1, -3), (4, -16)]
+    d.polygon([((cx + x * k) * s, (cy + y * k) * s) for x, y in pts], fill=col)
+
+
+def _clock_text(img, s, mode):
+    from PIL import ImageFont
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34 * s)
+    d = ImageDraw.Draw(img)
+    c = OPT * s / 2
+    kw = dict(font=f, anchor="mm")
+    if mode == "dim":
+        d.text((c, c), "12", fill=(150, 155, 165, 255), **kw)
+    elif mode == "outline":
+        d.text((c, c), "12", fill=BG, stroke_width=2 * s, stroke_fill=(235, 240, 250, 255), **kw)
+    else:
+        d.text((c, c), "12", fill=CY, **kw)
+
+
+def make_option_icons():
+    # Weck-Animation
+    img, d, s = _opt_canvas(); _ticks(d, s, 16); _opt_save(img, "opt_wake_cockpit")
+    img, d, s = _opt_canvas(); c = OPT * s / 2
+    for i in range(12):
+        a = math.radians(i * 30 + 10)
+        d.line([c + 10 * s * math.cos(a), c + 10 * s * math.sin(a), c + 38 * s * math.cos(a), c + 38 * s * math.sin(a)],
+               fill=CY, width=3 * s)
+    d.ellipse([c - 7 * s, c - 7 * s, c + 7 * s, c + 7 * s], fill=(255, 255, 255, 255))
+    _opt_save(img, "opt_wake_warp")
+    img, d, s = _opt_canvas(); _ticks(d, s, 0); _slash(d, s); _opt_save(img, "opt_wake_off")
+    img, d, s = _opt_canvas(); _ticks(d, s, 10); _bolt(d, s, k=1.1); _opt_save(img, "opt_wake")
+
+    # Bewegung
+    img, d, s = _opt_canvas(); _arc_arrow(d, s, 200, 330); _bolt(d, s, cy=54, k=1.0); _opt_save(img, "opt_motion_spin_charge")
+    img, d, s = _opt_canvas(); _arc_arrow(d, s, 160, 400); _opt_save(img, "opt_motion_spin")
+    for name, off in (("opt_motion_parallax", 7), ("opt_motion_strong", 13)):
+        img, d, s = _opt_canvas(); c = OPT * s / 2
+        r = 20 * s
+        d.ellipse([c - r - off * s, c - r, c + r - off * s, c + r], outline=DIM, width=4 * s)
+        d.ellipse([c - r + off * s, c - r, c + r + off * s, c + r], outline=CY, width=4 * s)
+        _opt_save(img, name)
+    img, d, s = _opt_canvas(); _arc_arrow(d, s, 160, 400, col=DIM); _slash(d, s); _opt_save(img, "opt_motion_off")
+    img, d, s = _opt_canvas(); _arc_arrow(d, s, 120, 330); _opt_save(img, "opt_motion")
+
+    # Always-on: Uhrzeit-Stil
+    for mode in ("dim", "outline", "accent"):
+        img, d, s = _opt_canvas(); _clock_text(img, s, mode); _opt_save(img, f"opt_aod_time_{mode}")
+    img, d, s = _opt_canvas(); _clock_text(img, s, "dim")
+    d = ImageDraw.Draw(img); d.ellipse([60 * s, 14 * s, 80 * s, 34 * s], fill=CY); d.ellipse([66 * s, 10 * s, 86 * s, 30 * s], fill=BG)
+    _opt_save(img, "opt_aod_time")
+
+    # Always-on: Inhalt
+    def bars(rows):
+        img, d, s = _opt_canvas()
+        for y, w, h, col in rows:
+            d.rounded_rectangle([(48 - w / 2) * s, y * s, (48 + w / 2) * s, (y + h) * s], radius=h * s / 2, fill=col)
+        return img
+    W2 = (235, 240, 250, 255)
+    _opt_save(bars([(30, 22, 5, DIM), (42, 52, 13, W2)]), "opt_aod_layout_minimal")
+    _opt_save(bars([(24, 22, 5, DIM), (34, 52, 13, W2), (54, 14, 7, CY), (66, 30, 5, DIM)]), "opt_aod_layout_info")
+    _opt_save(bars([(38, 60, 20, W2)]), "opt_aod_layout_time")
+    _opt_save(bars([(28, 22, 5, DIM), (40, 52, 13, W2), (60, 30, 5, DIM)]), "opt_aod_layout")
+
+    # Always-on: Ring
+    img, d, s = _opt_canvas(); _ticks(d, s, 0, col_off=(120, 128, 140, 255)); _opt_save(img, "opt_aod_ring")
+
+
 if __name__ == "__main__":
     make_glint()
     make_ring_glow()
@@ -309,4 +428,5 @@ if __name__ == "__main__":
             os.remove(os.path.join(OUT, f))
     make_cockpit_frames()
     make_warp_frames()
+    make_option_icons()
     print("Weck-Animationen erzeugt:", COCKPIT_FRAMES, "+", WARP_FRAMES, "Frames")

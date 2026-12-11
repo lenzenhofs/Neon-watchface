@@ -4,36 +4,36 @@
   <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
   <Metadata key="PREVIEW_TIME" value="10:08:32"/>
   <UserConfigurations>
-    <ColorConfiguration id="accent" displayName="accent_label" defaultValue="0">
+    <ColorConfiguration id="accent" displayName="accent_label" screenReaderText="accent_label" defaultValue="0">
       <ColorOption id="0" displayName="theme_cyan" colors="#FF00E5FF #FF0B4B55"/>
       <ColorOption id="1" displayName="theme_lime" colors="#FFB8FF3D #FF3D5517"/>
       <ColorOption id="2" displayName="theme_orange" colors="#FFFF8A3D #FF5C3015"/>
       <ColorOption id="3" displayName="theme_magenta" colors="#FFFF4FD8 #FF5A1D4D"/>
       <ColorOption id="4" displayName="theme_ice" colors="#FFE6EEFF #FF3A404C"/>
     </ColorConfiguration>
-    <ListConfiguration id="wakeAnim" displayName="wake_label" defaultValue="0">
-      <ListOption id="0" displayName="wake_cockpit"/>
-      <ListOption id="1" displayName="wake_warp"/>
-      <ListOption id="2" displayName="wake_off"/>
+    <ListConfiguration id="wakeAnim" displayName="wake_label" screenReaderText="wake_label" icon="opt_wake" defaultValue="0">
+      <ListOption id="0" displayName="wake_cockpit" screenReaderText="wake_cockpit" icon="opt_wake_cockpit"/>
+      <ListOption id="1" displayName="wake_warp" screenReaderText="wake_warp" icon="opt_wake_warp"/>
+      <ListOption id="2" displayName="wake_off" screenReaderText="wake_off" icon="opt_wake_off"/>
     </ListConfiguration>
-    <ListConfiguration id="motion" displayName="motion_label" defaultValue="0">
-      <ListOption id="0" displayName="motion_spin_charge"/>
-      <ListOption id="1" displayName="motion_spin"/>
-      <ListOption id="2" displayName="motion_parallax"/>
-      <ListOption id="3" displayName="motion_strong"/>
-      <ListOption id="4" displayName="motion_off"/>
+    <ListConfiguration id="motion" displayName="motion_label" screenReaderText="motion_label" icon="opt_motion" defaultValue="0">
+      <ListOption id="0" displayName="motion_spin_charge" screenReaderText="motion_spin_charge" icon="opt_motion_spin_charge"/>
+      <ListOption id="1" displayName="motion_spin" screenReaderText="motion_spin" icon="opt_motion_spin"/>
+      <ListOption id="2" displayName="motion_parallax" screenReaderText="motion_parallax" icon="opt_motion_parallax"/>
+      <ListOption id="3" displayName="motion_strong" screenReaderText="motion_strong" icon="opt_motion_strong"/>
+      <ListOption id="4" displayName="motion_off" screenReaderText="motion_off" icon="opt_motion_off"/>
     </ListConfiguration>
-    <ListConfiguration id="aodTime" displayName="aod_time_label" defaultValue="0">
-      <ListOption id="0" displayName="aod_time_dim"/>
-      <ListOption id="1" displayName="aod_time_outline"/>
-      <ListOption id="2" displayName="aod_time_accent"/>
+    <ListConfiguration id="aodTime" displayName="aod_time_label" screenReaderText="aod_time_label" icon="opt_aod_time" defaultValue="0">
+      <ListOption id="0" displayName="aod_time_dim" screenReaderText="aod_time_dim" icon="opt_aod_time_dim"/>
+      <ListOption id="1" displayName="aod_time_outline" screenReaderText="aod_time_outline" icon="opt_aod_time_outline"/>
+      <ListOption id="2" displayName="aod_time_accent" screenReaderText="aod_time_accent" icon="opt_aod_time_accent"/>
     </ListConfiguration>
-    <ListConfiguration id="aodLayout" displayName="aod_layout_label" defaultValue="0">
-      <ListOption id="0" displayName="aod_layout_minimal"/>
-      <ListOption id="1" displayName="aod_layout_info"/>
-      <ListOption id="2" displayName="aod_layout_time"/>
+    <ListConfiguration id="aodLayout" displayName="aod_layout_label" screenReaderText="aod_layout_label" icon="opt_aod_layout" defaultValue="0">
+      <ListOption id="0" displayName="aod_layout_minimal" screenReaderText="aod_layout_minimal" icon="opt_aod_layout_minimal"/>
+      <ListOption id="1" displayName="aod_layout_info" screenReaderText="aod_layout_info" icon="opt_aod_layout_info"/>
+      <ListOption id="2" displayName="aod_layout_time" screenReaderText="aod_layout_time" icon="opt_aod_layout_time"/>
     </ListConfiguration>
-    <BooleanConfiguration id="aodRing" displayName="aod_ring_label" defaultValue="TRUE"/>
+    <BooleanConfiguration id="aodRing" displayName="aod_ring_label" screenReaderText="aod_ring_label" icon="opt_aod_ring" defaultValue="TRUE"/>
   </UserConfigurations>
   <BitmapFonts>
     <BitmapFont name="wx_day">
@@ -408,7 +408,7 @@
           <Variant mode="AMBIENT" target="alpha" value="0"/>
           <PartAnimatedImage name="Weck_cockpit" x="0" y="0" width="450" height="450" tintColor="[CONFIGURATION.accent.0]">
             <AnimationController play="ON_VISIBLE" beforePlaying="HIDE" afterPlaying="HIDE" loopCount="1"/>
-            <SequenceImages loopCount="1" frameRate="30">
+            <SequenceImages loopCount="1" frameRate="22">
               <Image resource="cockpit_00"/>
               <Image resource="cockpit_01"/>
               <Image resource="cockpit_02"/>
@@ -425,12 +425,6 @@
               <Image resource="cockpit_13"/>
               <Image resource="cockpit_14"/>
               <Image resource="cockpit_15"/>
-              <Image resource="cockpit_16"/>
-              <Image resource="cockpit_17"/>
-              <Image resource="cockpit_18"/>
-              <Image resource="cockpit_19"/>
-              <Image resource="cockpit_20"/>
-              <Image resource="cockpit_21"/>
             </SequenceImages>
           </PartAnimatedImage>
         </Group>
@@ -440,7 +434,7 @@
           <Variant mode="AMBIENT" target="alpha" value="0"/>
           <PartAnimatedImage name="Weck_warp" x="0" y="0" width="450" height="450" tintColor="[CONFIGURATION.accent.0]">
             <AnimationController play="ON_VISIBLE" beforePlaying="HIDE" afterPlaying="HIDE" loopCount="1"/>
-            <SequenceImages loopCount="1" frameRate="28">
+            <SequenceImages loopCount="1" frameRate="20">
               <Image resource="warp_00"/>
               <Image resource="warp_01"/>
               <Image resource="warp_02"/>
@@ -455,12 +449,6 @@
               <Image resource="warp_11"/>
               <Image resource="warp_12"/>
               <Image resource="warp_13"/>
-              <Image resource="warp_14"/>
-              <Image resource="warp_15"/>
-              <Image resource="warp_16"/>
-              <Image resource="warp_17"/>
-              <Image resource="warp_18"/>
-              <Image resource="warp_19"/>
             </SequenceImages>
           </PartAnimatedImage>
         </Group>
