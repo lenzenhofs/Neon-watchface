@@ -209,16 +209,31 @@ def slot(slot_id, name_res, x, y, size, provider, provider_type, ring_color, **k
 # Feste Elemente
 # --------------------------------------------------------------------------
 
-def date_block():
-    # Tippen öffnet den Kalender
-    return (f"<Group {a(name='Datum_TippKalender', x=105, y=44, width=240, height=44)}>"
-            f"<Launch target=\"CALENDAR\"/>"
-            + text(0, 4, 240, 36, "%s  %s. %s", ["[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]"], 25,
-                   color=ACCENT, weight="SEMI_BOLD", upper=True, letter_spacing=0.08)
-            + "</Group>")
+SLOT_TYPES = "SHORT_TEXT LONG_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY"
 
 
-def weather_block():
+def date_text(x, y):
+    return text(x, y, 240, 36, "%s  %s. %s", ["[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]"], 25,
+                color=ACCENT, weight="SEMI_BOLD", upper=True, letter_spacing=0.08)
+
+
+def date_slot():
+    """Datum als Komplikations-Feld.
+
+    Das Feld zeichnet immer das eigene Datum. Antippen öffnet die App der hier
+    gewählten Komplikation (z. B. Business Kalender). Ab Werk ist "Nächster Termin"
+    des Systems eingestellt, das öffnet den Standard-Kalender.
+    """
+    x, y, w, h = 105, 44, 240, 40
+    body = "".join(f"<Complication type=\"{t}\">{date_text(0, 2)}</Complication>" for t in SLOT_TYPES.split())
+    return (f"<ComplicationSlot {a(slotId=6, displayName='slot_date', x=x, y=y, width=w, height=h, supportedTypes=SLOT_TYPES, isCustomizable='TRUE')}>"
+            f"<DefaultProviderPolicy {a(defaultSystemProvider='NEXT_EVENT', defaultSystemProviderType='SHORT_TEXT')}/>"
+            f"<BoundingRoundBox {a(x=0, y=0, width=w, height=h, cornerRadius=h / 2, outlinePadding=2)}/>"
+            f"{body}</ComplicationSlot>")
+
+
+def weather_view(fallback):
+    """Wetteranzeige (Icon, Temperatur, Höchst-/Tiefstwert). fallback: Inhalt ohne Wetterdaten."""
     def icon_font(prefix):
         return (f"<PartText {a(x=0, y=0, width=34, height=34)}><Text>"
                 f"<BitmapFont family=\"{prefix}\" size=\"34\"><Template><![CDATA[%s]]>"
@@ -234,32 +249,41 @@ def weather_block():
         + text(104, 3, 96, 30, "%s° / %s°", ["[WEATHER.TEMPERATURE_HIGH]", "[WEATHER.TEMPERATURE_LOW]"], 18,
                color=MUTED, align="START")
     )
-    missing = (image(0, 0, 34, 34, "wx_unknown", tint=MUTED)
-               + text(42, 0, 150, 34, "%s°", ['"--"'], 27, color=MUTED, align="START"))
-    return (f"<Group {a(name='Wetter', x=132, y=90, width=200, height=34)}>{ambient_hide()}"
+    return (f"<Group {a(name='Wetter', x=10, y=6, width=200, height=34)}>"
             "<Condition><Expressions>"
             "<Expression name=\"wetterDa\">[WEATHER.IS_AVAILABLE]</Expression>"
             "</Expressions>"
             f"<Compare expression=\"wetterDa\">{available}</Compare>"
-            f"<Default>{missing}</Default></Condition></Group>")
+            f"<Default>{fallback}</Default></Condition></Group>")
 
 
-def weather_tap_slot():
-    """Unsichtbares Tippfeld über der Wetterzeile.
+def weather_slot():
+    """Wetter als Komplikations-Feld.
 
-    Das Watch Face Format kann per <Launch> nur feste System-Ziele öffnen (Kalender,
-    Wecker, Akku ...), eine Wetter-App gehört nicht dazu. Eine Komplikation öffnet
-    beim Antippen aber immer die App ihres Anbieters. Diese Komplikation zeichnet
-    nichts; die Wetteranzeige darunter bleibt unverändert. Auf der Uhr einmal
-    im Editor die Komplikation "Wetter" der Wetter-App auswählen.
+    Das Watch Face Format kann per <Launch> nur feste System-Ziele öffnen, eine
+    Wetter-App gehört nicht dazu. Eine Komplikation öffnet beim Antippen aber immer
+    die App ihres Anbieters. Das Feld zeichnet die eigene Wetteranzeige; fehlen die
+    System-Wetterdaten, zeigt es Text/Icon der gewählten Komplikation.
     """
-    types = "SHORT_TEXT LONG_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY"
-    empty = "".join(f"<Complication type=\"{t}\"/>" for t in types.split())
+    missing = (image(0, 0, 34, 34, "wx_unknown", tint=MUTED)
+               + text(42, 0, 150, 34, "%s°", ['"--"'], 27, color=MUTED, align="START"))
+    from_complication = (
+        "<Condition><Expressions>"
+        "<Expression name=\"hatText\"><![CDATA[[COMPLICATION.TEXT] != null]]></Expression>"
+        "</Expressions><Compare expression=\"hatText\">"
+        + image(0, 0, 34, 34, "[COMPLICATION.MONOCHROMATIC_IMAGE]", tint="#FFFFFFFF")
+        + text(42, 0, 158, 34, "%s", ["[COMPLICATION.TEXT]"], 27, weight="SEMI_BOLD", align="START")
+        + f"</Compare><Default>{missing}</Default></Condition>"
+    )
+    body = ""
+    for t in SLOT_TYPES.split():
+        fb = missing if t in ("EMPTY", "MONOCHROMATIC_IMAGE", "SMALL_IMAGE") else from_complication
+        body += f"<Complication type=\"{t}\">{weather_view(fb)}</Complication>"
     x, y, w, h = 122, 84, 220, 46
-    return (f"<ComplicationSlot {a(slotId=5, displayName='slot_weather', x=x, y=y, width=w, height=h, supportedTypes=types, isCustomizable='TRUE')}>"
+    return (f"<ComplicationSlot {a(slotId=5, displayName='slot_weather', x=x, y=y, width=w, height=h, supportedTypes=SLOT_TYPES, isCustomizable='TRUE')}>"
             f"<DefaultProviderPolicy {a(defaultSystemProvider='EMPTY', defaultSystemProviderType='EMPTY')}/>"
             f"<BoundingRoundBox {a(x=0, y=0, width=w, height=h, cornerRadius=h / 2, outlinePadding=2)}/>"
-            f"{empty}</ComplicationSlot>")
+            f"{ambient_hide()}{body}</ComplicationSlot>")
 
 
 def clock_block():
@@ -353,9 +377,8 @@ def build():
     scene = (
         "<Scene backgroundColor=\"#FF000000\">"
         + tick_ring()
-        + date_block()
-        + weather_block()
-        + weather_tap_slot()
+        + date_slot()
+        + weather_slot()
         + clock_block()
         # Chip-Reihe: Puls | Schritte | Akku
         + slot(1, "slot_heart", 112 - chip // 2, row_y, chip, "HEART_RATE", "SHORT_TEXT", CORAL,

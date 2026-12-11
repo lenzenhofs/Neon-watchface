@@ -9,7 +9,7 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 | Bereich | Anzeige | Antippen öffnet |
 |---|---|---|
 | Außenring | Sekunden: die Striche leuchten nacheinander auf, dazu ein Punkt | – |
-| Oben | Datum (z. B. FR. 11. DEZ.) | **Kalender** |
+| Oben | Datum (z. B. FR. 11. DEZ.) | **Kalender-App deiner Wahl**, z. B. Business Kalender (ab Werk: Standard-Kalender) |
 | Darunter | Wetter: Icon, aktuelle Temperatur, Höchst-/Tiefstwert | **Wetter-App** (einmalig einstellen, siehe unten) |
 | Mitte | Uhrzeit groß, **Sekunden** in der Akzentfarbe | – |
 | Kreis links | **Puls** (Komplikation, Standard: Herzfrequenz) | Pulsmessung |
@@ -21,7 +21,8 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 
 **Anpassen auf der Uhr:** Zifferblatt lange drücken → *Anpassen*:
 - **Akzentfarbe:** Cyan, Limette, Orange, Magenta, Eisweiß
-- **Wetter antippen** (einmalig): Im Editor das Feld über der Wetterzeile auswählen (heißt „Wetter antippen“) und dort die Komplikation **„Wetter“ der Wetter-App** wählen. Das Feld bleibt unsichtbar, die Wetteranzeige sieht also genauso aus wie vorher. Antippen öffnet danach die Wetter-App.
+- **Wetter antippen** (einmalig): Im Editor das Feld auf der Wetterzeile auswählen („Wetter (Tippen öffnet App)“) und dort die Komplikation **„Wetter“ der Wetter-App** wählen. Die Wetteranzeige bleibt gleich, Antippen öffnet danach die Wetter-App.
+- **Kalender-App fürs Datum** (einmalig): Im Editor das Feld auf dem Datum auswählen („Datum (Tippen öffnet Kalender-App)“) und eine Komplikation von **Business Kalender** wählen. Das Datum sieht weiterhin gleich aus, Antippen öffnet dann Business Kalender. Ab Werk steht dort „Nächster Termin“ des Systems, der den Standard-Kalender öffnet.
 - **Komplikationen:** Puls, Schritte und die beiden Shortcuts lassen sich auf jede App und jede Komplikation umstellen, z. B. Wetter, Timer, Stoppuhr, Google Wallet oder Spotify.
 
 **Always-on-Display:** Es bleiben nur Uhrzeit, Datum und die dunklen Minutenstriche sichtbar. Das spart Akku, und Sekunden werden im Ruhemodus vom System ohnehin nicht angezeigt.
@@ -65,7 +66,7 @@ python3 preview/build_preview.py    # Vorschau-Seite preview/index.html neu baue
 
 ## Gut zu wissen
 
-- **Warum die Wetter-App über eine Komplikation geöffnet wird:** Das Watch Face Format kann direkt nur feste System-Apps öffnen (Kalender, Wecker, Akku, Puls, Telefon, Nachrichten, Musik, Einstellungen). Eine Komplikation öffnet beim Antippen dagegen immer die App, von der sie stammt. Eine Voreinstellung ab Werk ginge nur mit dem genauen internen Namen der Wetter-Komplikation. Den kannst du mit `adb shell pm list packages | grep -i weather` herausfinden. Danach lässt er sich in `weather_tap_slot()` als `primaryProvider` eintragen.
+- **Warum die Wetter-App über eine Komplikation geöffnet wird:** Das Watch Face Format kann direkt nur feste System-Apps öffnen (Kalender, Wecker, Akku, Puls, Telefon, Nachrichten, Musik, Einstellungen). Eine Komplikation öffnet beim Antippen dagegen immer die App, von der sie stammt. Eine Voreinstellung ab Werk ginge nur mit dem genauen internen Namen der Wetter-Komplikation. Den kannst du mit `adb shell pm list packages | grep -i weather` herausfinden. Danach lässt er sich in `weather_slot()` bzw. `date_slot()` als `primaryProvider` eintragen.
 - **Wetter** kommt vom Wetterdienst des Systems. Bleibt die Anzeige bei „--°“, einmal die Wetter-App auf der Uhr öffnen und den Standortzugriff erlauben.
 - **Schritte-Ring:** Wenn die Schritte-Komplikation keinen eigenen Fortschritt mitliefert, zeigt der Ring den Tageszielwert des Systems (`STEP_PERCENT`). Stellst du den mittleren Kreis auf etwas anderes als Schritte um, zeigt der Ring in diesem Fall trotzdem den Schritte-Fortschritt.
 - Die XML-Datei wurde gegen die offiziellen WFF-Schemas von Google geprüft. Ein Test auf einer echten Uhr steht noch aus. Sollte etwas verrutscht aussehen, lassen sich die Positionen in `tools/build_watchface.py` leicht anpassen.

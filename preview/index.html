@@ -125,7 +125,7 @@ function chip(cx,cy,r,col,pct,ic,val,small){
   <text x="${cx}" y="${cy+r*.26}" fill="#fff" font-size="${small?15:21}" font-weight="600" text-anchor="middle" dominant-baseline="central">${val}</text>`;
 }
 const TAPS=[
-  {id:"date",name:"Datum",what:"öffnet den Kalender",col:()=>THEMES[S.theme][1],shape:'<rect x="105" y="44" width="240" height="44" rx="22"/>'},
+  {id:"date",name:"Datum",what:"öffnet die gewählte Kalender-App, z. B. Business Kalender (einmalig im Editor einstellen)",col:()=>THEMES[S.theme][1],shape:'<rect x="105" y="44" width="240" height="44" rx="22"/>'},
   {id:"wx",name:"Wetter",what:"öffnet die Wetter-App (einmalig im Editor einstellen)",col:()=>"#ffffff",shape:'<rect x="122" y="84" width="220" height="46" rx="23"/>'},
   {id:"hr",name:"Puls",what:"öffnet die Pulsmessung (Komplikation, austauschbar)",col:()=>CORAL,shape:'<circle cx="112" cy="294" r="45"/>'},
   {id:"steps",name:"Schritte",what:"öffnet Fitbit-Schritte (Komplikation, austauschbar)",col:()=>THEMES[S.theme][1],shape:'<circle cx="225" cy="294" r="45"/>'},

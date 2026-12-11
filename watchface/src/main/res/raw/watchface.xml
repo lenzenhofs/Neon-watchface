@@ -76,89 +76,601 @@
         </Ellipse>
       </PartDraw>
     </Group>
-    <Group name="Datum_TippKalender" x="105" y="44" width="240" height="44">
-      <Launch target="CALENDAR"/>
-      <PartText x="0" y="4" width="240" height="36">
-        <Text align="CENTER" ellipsis="TRUE">
-          <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
-            <Upper>
-              <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
-            </Upper>
-          </Font>
-        </Text>
-      </PartText>
-    </Group>
-    <Group name="Wetter" x="132" y="90" width="200" height="34">
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-      <Condition>
-        <Expressions>
-          <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
-        </Expressions>
-        <Compare expression="wetterDa">
-          <Group name="WetterIcon" x="0" y="0" width="34" height="34">
-            <Condition>
-              <Expressions>
-                <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
-              </Expressions>
-              <Compare expression="isDay">
-                <PartText x="0" y="0" width="34" height="34">
-                  <Text>
-                    <BitmapFont family="wx_day" size="34">
-                      <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
-                    </BitmapFont>
-                  </Text>
-                </PartText>
-              </Compare>
-              <Default>
-                <PartText x="0" y="0" width="34" height="34">
-                  <Text>
-                    <BitmapFont family="wx_night" size="34">
-                      <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
-                    </BitmapFont>
-                  </Text>
-                </PartText>
-              </Default>
-            </Condition>
-          </Group>
-          <PartText x="42" y="0" width="62" height="34">
-            <Text align="START" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
-                <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-          <PartText x="104" y="3" width="96" height="30">
-            <Text align="START" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
-                <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Default>
-          <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
-            <Image resource="wx_unknown"/>
-          </PartImage>
-          <PartText x="42" y="0" width="150" height="34">
-            <Text align="START" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
-                <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Default>
-      </Condition>
-    </Group>
+    <ComplicationSlot slotId="6" displayName="slot_date" x="105" y="44" width="240" height="40" supportedTypes="SHORT_TEXT LONG_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="NEXT_EVENT" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingRoundBox x="0" y="0" width="240" height="40" cornerRadius="20.0" outlinePadding="2"/>
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="2" width="240" height="36">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+              <Upper>
+                <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+              </Upper>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="LONG_TEXT">
+        <PartText x="0" y="2" width="240" height="36">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+              <Upper>
+                <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+              </Upper>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartText x="0" y="2" width="240" height="36">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+              <Upper>
+                <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+              </Upper>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <PartText x="0" y="2" width="240" height="36">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+              <Upper>
+                <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+              </Upper>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartText x="0" y="2" width="240" height="36">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+              <Upper>
+                <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+              </Upper>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="SMALL_IMAGE">
+        <PartText x="0" y="2" width="240" height="36">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+              <Upper>
+                <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+              </Upper>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartText x="0" y="2" width="240" height="36">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+              <Upper>
+                <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+              </Upper>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
     <ComplicationSlot slotId="5" displayName="slot_weather" x="122" y="84" width="220" height="46" supportedTypes="SHORT_TEXT LONG_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
       <BoundingRoundBox x="0" y="0" width="220" height="46" cornerRadius="23.0" outlinePadding="2"/>
-      <Complication type="SHORT_TEXT"/>
-      <Complication type="LONG_TEXT"/>
-      <Complication type="RANGED_VALUE"/>
-      <Complication type="GOAL_PROGRESS"/>
-      <Complication type="MONOCHROMATIC_IMAGE"/>
-      <Complication type="SMALL_IMAGE"/>
-      <Complication type="EMPTY"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SHORT_TEXT">
+        <Group name="Wetter" x="10" y="6" width="200" height="34">
+          <Condition>
+            <Expressions>
+              <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wetterDa">
+              <Group name="WetterIcon" x="0" y="0" width="34" height="34">
+                <Condition>
+                  <Expressions>
+                    <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
+                  </Expressions>
+                  <Compare expression="isDay">
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_day" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_night" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+              <PartText x="42" y="0" width="62" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+              <PartText x="104" y="3" width="96" height="30">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <Condition>
+                <Expressions>
+                  <Expression name="hatText"><![CDATA[[COMPLICATION.TEXT] != null]]></Expression>
+                </Expressions>
+                <Compare expression="hatText">
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FFFFFFFF">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="158" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                        <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Compare>
+                <Default>
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
+                    <Image resource="wx_unknown"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="150" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
+                        <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Default>
+              </Condition>
+            </Default>
+          </Condition>
+        </Group>
+      </Complication>
+      <Complication type="LONG_TEXT">
+        <Group name="Wetter" x="10" y="6" width="200" height="34">
+          <Condition>
+            <Expressions>
+              <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wetterDa">
+              <Group name="WetterIcon" x="0" y="0" width="34" height="34">
+                <Condition>
+                  <Expressions>
+                    <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
+                  </Expressions>
+                  <Compare expression="isDay">
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_day" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_night" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+              <PartText x="42" y="0" width="62" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+              <PartText x="104" y="3" width="96" height="30">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <Condition>
+                <Expressions>
+                  <Expression name="hatText"><![CDATA[[COMPLICATION.TEXT] != null]]></Expression>
+                </Expressions>
+                <Compare expression="hatText">
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FFFFFFFF">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="158" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                        <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Compare>
+                <Default>
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
+                    <Image resource="wx_unknown"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="150" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
+                        <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Default>
+              </Condition>
+            </Default>
+          </Condition>
+        </Group>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <Group name="Wetter" x="10" y="6" width="200" height="34">
+          <Condition>
+            <Expressions>
+              <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wetterDa">
+              <Group name="WetterIcon" x="0" y="0" width="34" height="34">
+                <Condition>
+                  <Expressions>
+                    <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
+                  </Expressions>
+                  <Compare expression="isDay">
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_day" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_night" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+              <PartText x="42" y="0" width="62" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+              <PartText x="104" y="3" width="96" height="30">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <Condition>
+                <Expressions>
+                  <Expression name="hatText"><![CDATA[[COMPLICATION.TEXT] != null]]></Expression>
+                </Expressions>
+                <Compare expression="hatText">
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FFFFFFFF">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="158" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                        <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Compare>
+                <Default>
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
+                    <Image resource="wx_unknown"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="150" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
+                        <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Default>
+              </Condition>
+            </Default>
+          </Condition>
+        </Group>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <Group name="Wetter" x="10" y="6" width="200" height="34">
+          <Condition>
+            <Expressions>
+              <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wetterDa">
+              <Group name="WetterIcon" x="0" y="0" width="34" height="34">
+                <Condition>
+                  <Expressions>
+                    <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
+                  </Expressions>
+                  <Compare expression="isDay">
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_day" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_night" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+              <PartText x="42" y="0" width="62" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+              <PartText x="104" y="3" width="96" height="30">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <Condition>
+                <Expressions>
+                  <Expression name="hatText"><![CDATA[[COMPLICATION.TEXT] != null]]></Expression>
+                </Expressions>
+                <Compare expression="hatText">
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FFFFFFFF">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="158" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                        <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Compare>
+                <Default>
+                  <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
+                    <Image resource="wx_unknown"/>
+                  </PartImage>
+                  <PartText x="42" y="0" width="150" height="34">
+                    <Text align="START" ellipsis="TRUE">
+                      <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
+                        <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                </Default>
+              </Condition>
+            </Default>
+          </Condition>
+        </Group>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <Group name="Wetter" x="10" y="6" width="200" height="34">
+          <Condition>
+            <Expressions>
+              <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wetterDa">
+              <Group name="WetterIcon" x="0" y="0" width="34" height="34">
+                <Condition>
+                  <Expressions>
+                    <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
+                  </Expressions>
+                  <Compare expression="isDay">
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_day" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_night" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+              <PartText x="42" y="0" width="62" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+              <PartText x="104" y="3" width="96" height="30">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
+                <Image resource="wx_unknown"/>
+              </PartImage>
+              <PartText x="42" y="0" width="150" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Default>
+          </Condition>
+        </Group>
+      </Complication>
+      <Complication type="SMALL_IMAGE">
+        <Group name="Wetter" x="10" y="6" width="200" height="34">
+          <Condition>
+            <Expressions>
+              <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wetterDa">
+              <Group name="WetterIcon" x="0" y="0" width="34" height="34">
+                <Condition>
+                  <Expressions>
+                    <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
+                  </Expressions>
+                  <Compare expression="isDay">
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_day" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_night" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+              <PartText x="42" y="0" width="62" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+              <PartText x="104" y="3" width="96" height="30">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
+                <Image resource="wx_unknown"/>
+              </PartImage>
+              <PartText x="42" y="0" width="150" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Default>
+          </Condition>
+        </Group>
+      </Complication>
+      <Complication type="EMPTY">
+        <Group name="Wetter" x="10" y="6" width="200" height="34">
+          <Condition>
+            <Expressions>
+              <Expression name="wetterDa">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wetterDa">
+              <Group name="WetterIcon" x="0" y="0" width="34" height="34">
+                <Condition>
+                  <Expressions>
+                    <Expression name="isDay">[WEATHER.IS_DAY]</Expression>
+                  </Expressions>
+                  <Compare expression="isDay">
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_day" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="0" y="0" width="34" height="34">
+                      <Text>
+                        <BitmapFont family="wx_night" size="34">
+                          <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                        </BitmapFont>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+              <PartText x="42" y="0" width="62" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FFFFFFFF" weight="SEMI_BOLD">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+              <PartText x="104" y="3" width="96" height="30">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="18" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s° / %s°]]><Parameter expression="[WEATHER.TEMPERATURE_HIGH]"/><Parameter expression="[WEATHER.TEMPERATURE_LOW]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartImage x="0" y="0" width="34" height="34" tintColor="#FF9AA0AA">
+                <Image resource="wx_unknown"/>
+              </PartImage>
+              <PartText x="42" y="0" width="150" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="27" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s°]]><Parameter expression="&quot;--&quot;"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Default>
+          </Condition>
+        </Group>
+      </Complication>
     </ComplicationSlot>
     <DigitalClock x="20" y="124" width="318" height="124">
       <Variant mode="AMBIENT" target="alpha" value="215"/>
