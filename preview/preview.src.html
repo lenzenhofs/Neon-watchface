@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neon Pulse Watchface</title>
-<meta name="claude:search" content="Live-Vorschau eines digitalen Watchfaces für die Pixel Watch 4 mit Uhrzeit, Sekundenring, Datum, Wetter, Puls, Schritten, Akku, frei wählbaren Shortcuts, wählbarer Weck-Animation (Cockpit, Warp), Bewegungseffekt beim Neigen und einstellbarem Always-on-Display. Man wählt die Akzentfarbe, schaltet den Always-on-Modus und tippt auf Bereiche, um zu sehen, welche App sich öffnet. Dunkle, runde Uhr im Neon-Stil, ähnlich einem Wear-OS-Zifferblatt.">
+<meta name="claude:search" content="Live-Vorschau eines digitalen Watchfaces für die Pixel Watch 4 mit Uhrzeit, Sekundenring, Datum, Wetter, Puls, Schritten, Akku, frei wählbaren Shortcuts, wählbarer Weck-Animation (Cockpit, Warp), Ring, der sich bei Bewegung mitdreht und auflädt, und einstellbarem Always-on-Display. Man wählt die Akzentfarbe, schaltet den Always-on-Modus und tippt auf Bereiche, um zu sehen, welche App sich öffnet. Dunkle, runde Uhr im Neon-Stil, ähnlich einem Wear-OS-Zifferblatt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap" rel="stylesheet">
@@ -81,8 +81,9 @@ body.shot .band{padding:0}
           <div class="row" id="wake"></div>
         </div>
         <div>
-          <div class="lbl">Bewegungseffekt (Maus oder Finger über die Uhr bewegen = Handgelenk neigen)</div>
+          <div class="lbl">Bewegungseffekt (Maus oder Finger über die Uhr: seitlich = Handgelenk drehen, schnell = Schwung)</div>
           <div class="row" id="motion"></div>
+          <div class="row" style="margin-top:10px"><button class="tg" id="demo">Bewegung vorführen</button></div>
         </div>
         <div>
           <div class="lbl">Always-on-Display</div>
@@ -119,8 +120,15 @@ const ICONS = __ICONS__;
 const THEMES = [["Cyan","#00e5ff","#0b4b55"],["Limette","#b8ff3d","#3d5517"],["Orange","#ff8a3d","#5c3015"],["Magenta","#ff4fd8","#5a1d4d"],["Eisweiß","#e6eeff","#3a404c"]];
 const CORAL="#ff5470",GREEN="#3ddc84",TRACK="#23262d",CHIP="#0e1014",MUT="#9aa0aa";
 const S={theme:0,amb:false,wake:0,aodTime:0,aodLayout:0,aodRing:true,motion:0};
-const MOTION=[[6,3,90,70],[12,6,150,115],[0,0,0,0]];
-const tilt={x:0,y:0};
+const MOTION=[[6,3,90,70,20,1],[6,3,90,70,20,0],[6,3,90,70,0,0],[12,6,150,115,0,0],[0,0,0,0,0,0]];
+const tilt={x:0,y:0};let shake=0,charge=0,demo=0,loop=0;
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+function chargeTarget(){const roll=tilt.x*60;return clampN((45*shake+5*clampN(Math.abs(roll)-8,0,40))/255,0,230/255)}
+function tick(){shake*=.9;const tg=chargeTarget();charge+=(tg-charge)*.25;
+  if(demo){const t=(performance.now()-demo)/2600;if(t>=1){demo=0;tilt.x=tilt.y=0}else{tilt.x=.6*Math.sin(t*Math.PI*4)*Math.sin(t*Math.PI);tilt.y=.25*Math.sin(t*Math.PI*2);if(Math.abs(Math.sin(t*Math.PI*4))>.97)shake=Math.max(shake,3.5)}}
+  if(!S.amb)draw();
+  if(demo||shake>.02||Math.abs(charge-chargeTarget())>.005)loop=requestAnimationFrame(tick);else loop=0}
+function kick(){if(!loop)loop=requestAnimationFrame(tick)}
 const sample={hr:72,steps:6840,stepPct:.68,batt:81,temp:4,hi:6,lo:-1,sun:"16:21",notes:3};
 const svg=document.getElementById("face");
 const toast=document.getElementById("toast");
@@ -189,7 +197,10 @@ function draw(){
   if(amb)g+=t;
   if(!amb){
     if(gp)g+=`<ellipse cx="${225-gp*tilt.x}" cy="${225-gp*tilt.y}" rx="140" ry="95" fill="url(#gli)" opacity="${ga/255}"/>`;
-    g+=`<g transform="${mv(rp)}">${t}<circle cx="${dx}" cy="${dy}" r="5" fill="${A}"/></g>${wake(A)}${date}
+    const rot=MOTION[S.motion][4]?clampN(.5*tilt.x*60,-20,20):0;
+    let lit="";if(MOTION[S.motion][5]&&charge>.01){for(let i=0;i<60;i++){const maj=i%5===0,[x0,y0]=pt(225,225,maj?206.5:212.5,i*6),[x1,y1]=pt(225,225,221.5,i*6);lit+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${A}" stroke-width="${maj?4:2.6}"/>`}
+      lit=`<g opacity="${charge}"><circle cx="225" cy="225" r="214" fill="none" stroke="${A}" stroke-width="16" filter="url(#gl)" opacity=".8"/>${lit}</g>`}
+    g+=`<g transform="${mv(rp)} rotate(${rot} 225 225)">${t}<circle cx="${dx}" cy="${dy}" r="5" fill="${A}"/>${lit}</g>${wake(A)}${date}
     <g transform="${mv(cp,1)}"><text x="179" y="188" fill="#fff" font-size="112" font-weight="500" text-anchor="middle" dominant-baseline="central">${hh}:${mm}</text>
     <text x="334" y="198" fill="${A}" font-size="40" font-weight="500" dominant-baseline="central">${ss}</text></g>
     ${icon("wx_partly_day",132,90,34,"#fff")}
@@ -224,15 +235,20 @@ function setAmb(v){S.amb=v;ab.setAttribute("aria-pressed",v);ab.textContent=v?"A
 ab.addEventListener("click",()=>setAmb(!S.amb));
 const rb=document.getElementById("ring");
 rb.addEventListener("click",()=>{S.aodRing=!S.aodRing;rb.setAttribute("aria-pressed",S.aodRing);setAmb(true)});
-const SEGS=[["motion","motion",["Parallax","Stark","Aus"]],["wake","wake",["Cockpit","Warp","Aus"]],["aodTime","aodTime",["Gedimmt","Umriss","Akzentfarbe"]],["aodLayout","aodLayout",["Uhrzeit + Datum","Plus Akku & Wetter","Nur Uhrzeit"]]];
+const SEGS=[["motion","motion",["Dreht + lädt auf","Dreht mit","Parallax","Parallax stark","Aus"]],["wake","wake",["Cockpit","Warp","Aus"]],["aodTime","aodTime",["Gedimmt","Umriss","Akzentfarbe"]],["aodLayout","aodLayout",["Uhrzeit + Datum","Plus Akku & Wetter","Nur Uhrzeit"]]];
 for(const[id,key,opts]of SEGS){const el=document.getElementById(id);
   const paint=()=>el.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===S[key]));
   el.innerHTML=opts.map((o,j)=>`<button class="tg" data-j="${j}">${o}</button>`).join("");paint();
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=+b.dataset.j;paint();
     if(key==="motion"){if(S.amb)setAmb(false);else draw()}else if(key==="wake"){if(S.amb)setAmb(false);else playWake()}else setAmb(true)})}
 const wt=document.querySelector(".watch");
-wt.addEventListener("pointermove",e=>{const r=wt.getBoundingClientRect();tilt.x=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));tilt.y=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));if(!S.amb)draw()});
-wt.addEventListener("pointerleave",()=>{tilt.x=tilt.y=0;if(!S.amb)draw()});
+let last=null;
+wt.addEventListener("pointermove",e=>{const r=wt.getBoundingClientRect(),now=performance.now();
+  if(last){const v=Math.hypot(e.clientX-last.x,e.clientY-last.y)/Math.max(8,now-last.t);shake=Math.max(shake,Math.min(5,v*2.2))}
+  last={x:e.clientX,y:e.clientY,t:now};
+  tilt.x=clampN((e.clientX-r.left)/r.width*2-1,-1,1);tilt.y=clampN((e.clientY-r.top)/r.height*2-1,-1,1);kick()});
+document.getElementById("demo").addEventListener("click",()=>{if(S.amb)setAmb(false);if(S.motion>1){S.motion=0;document.querySelectorAll("#motion button").forEach((b,j)=>b.setAttribute("aria-pressed",j===0))}demo=performance.now();kick()});
+wt.addEventListener("pointerleave",()=>{tilt.x=tilt.y=0;last=null;kick()});
 function renderMap(){document.getElementById("map").innerHTML=TAPS.map(k=>`<li><i class="dot" style="--d:${k.col()}"></i><div><b>${k.name}</b><span>${k.what}</span></div></li>`).join("")}
 if(location.hash==="#shot"){document.body.classList.add("shot");const n=new Date();n.setHours(10,8,32);Date=class extends Date{constructor(){super(n)}}}
 renderMap();draw();

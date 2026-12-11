@@ -34,7 +34,9 @@
     <string name="aod_ring_label">Always-on: Minutenring</string>
 
     <string name="motion_label">Bewegungseffekt</string>
+    <string name="motion_spin_charge">Ring dreht und lädt auf</string>
+    <string name="motion_spin">Ring dreht mit</string>
     <string name="motion_parallax">Parallax</string>
-    <string name="motion_strong">Stark</string>
+    <string name="motion_strong">Parallax stark</string>
     <string name="motion_off">Aus</string>
 </resources>

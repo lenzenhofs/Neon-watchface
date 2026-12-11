@@ -287,8 +287,23 @@ def make_glint():
     im.save(os.path.join(OUT, "glint.png"), optimize=True)
 
 
+def make_ring_glow():
+    """Weiches Leuchten entlang des Ziffernrings (für das Aufladen bei Bewegung)."""
+    from PIL import ImageFilter
+    sz, ss = 450, 2
+    a = Image.new("L", (sz * ss, sz * ss), 0)
+    d = ImageDraw.Draw(a)
+    c, r = sz * ss / 2, 214 * ss
+    d.ellipse([c - r, c - r, c + r, c + r], outline=255, width=14 * ss)
+    a = a.filter(ImageFilter.GaussianBlur(9 * ss)).resize((sz, sz), Image.LANCZOS)
+    im = Image.new("RGBA", (sz, sz), (255, 255, 255, 0))
+    im.putalpha(a)
+    im.save(os.path.join(OUT, "ring_glow.png"), optimize=True)
+
+
 if __name__ == "__main__":
     make_glint()
+    make_ring_glow()
     for f in os.listdir(OUT):
         if f.startswith(("wake_", "cockpit_", "warp_")):
             os.remove(os.path.join(OUT, f))

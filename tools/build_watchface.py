@@ -348,11 +348,22 @@ WAKE_STYLES = [  # id, Anzeigename, Frame-Präfix, Anzahl, Bilder/s
 # Bewegungseffekt (Beschleunigungssensor): Ring und Uhrzeit verschieben sich beim
 # Neigen gegeneinander, ein Lichtschein wandert wie eine Spiegelung übers Glas.
 # --------------------------------------------------------------------------
-MOTION = [  # id, Anzeigename, Ring px, Uhrzeit px, Lichtschein px, Lichtschein-Deckkraft
-    ("0", "motion_parallax", 6, 3, 90, 70),
-    ("1", "motion_strong", 12, 6, 150, 115),
-    ("2", "motion_off", 0, 0, 0, 0),
+MOTION = [  # id, Anzeigename, Ring px, Uhrzeit px, Lichtschein px, Lichtschein-Deckkraft, Drehung °, Aufladen
+    ("0", "motion_spin_charge", 6, 3, 90, 70, 20, True),
+    ("1", "motion_spin", 6, 3, 90, 70, 20, False),
+    ("2", "motion_parallax", 6, 3, 90, 70, 0, False),
+    ("3", "motion_strong", 12, 6, 150, 115, 0, False),
+    ("4", "motion_off", 0, 0, 0, 0, 0, False),
 ]
+
+# Drehen des Rings: Handgelenk drehen (Rollen, ANGLE_X) dreht den Ring mit, höchstens um "Drehung °".
+# Aufladen: Der Ring leuchtet bei Bewegung auf. Zwei Anteile:
+#   - Ruck/Schwung: Abweichung der gemessenen Beschleunigung von der Erdanziehung (9,81 m/s²);
+#     ruhig gehalten ist sie ~0, bei schneller Bewegung steigt sie.
+#   - Neigung: je weiter das Handgelenk gedreht wird (über 8° hinaus), desto heller.
+ACC_DEV = ("abs(sqrt([ACCELEROMETER_X] * [ACCELEROMETER_X] + [ACCELEROMETER_Y] * [ACCELEROMETER_Y]"
+           " + [ACCELEROMETER_Z] * [ACCELEROMETER_Z]) - 9.81)")
+CHARGE_ALPHA = f"clamp(45 * {ACC_DEV} + 5 * clamp(abs([ACCELEROMETER_ANGLE_X]) - 8, 0, 40), 0, 230)"
 
 
 def gyro(px, invert=False):
@@ -364,16 +375,30 @@ def gyro(px, invert=False):
     return f"<Gyro x={quoteattr(fx)} y={quoteattr(fy)}/>"
 
 
+def charge_layer(oid):
+    """Aufgeladener Ring: alle Striche in der Akzentfarbe plus weiches Leuchten, Deckkraft je nach Bewegung."""
+    lit = (dashed_arc(217, 9, ACCENT, 1, 2.6, name=f"LadenSek{oid}")
+           + dashed_arc(214, 15, ACCENT, 5, 4.0, name=f"LadenFuenf{oid}"))
+    return (f"<Group {a(name='Aufladen' + oid, x=0, y=0, width=450, height=450, alpha=0)}>"
+            f"<Gyro alpha={quoteattr(CHARGE_ALPHA)}/>{ambient_hide()}"
+            f"{image(0, 0, 450, 450, 'ring_glow', tint=ACCENT)}{lit}</Group>")
+
+
 def motion_back():
-    """Hintergrund: Lichtschein + Striche/Sekundenring, je nach Einstellung bewegt."""
+    """Lichtschein, Ring (verschoben, gedreht, aufgeladen) und Uhrzeit, je nach Einstellung."""
     opts = ""
-    for oid, _, ring_px, clock_px, glint_px, glint_a in MOTION:
+    for oid, _, ring_px, clock_px, glint_px, glint_a, rot, charge in MOTION:
         glint = ""
         if glint_px:
             glint = (f"<Group {a(name='Lichtschein' + oid, x=75, y=75, width=300, height=300, alpha=glint_a)}>"
                      f"{gyro(glint_px, invert=True)}{ambient_hide()}"
                      f"{image(0, 0, 300, 300, 'glint', tint=ACCENT)}</Group>")
-        ring = f"<Group {a(name='Ring' + oid, x=0, y=0, width=450, height=450)}>{gyro(ring_px)}{tick_ring()}</Group>"
+        inner = tick_ring() + (charge_layer(oid) if charge else "")
+        if rot:
+            spin = f"clamp({rot / 40:.3f} * [ACCELEROMETER_ANGLE_X], -{rot}, {rot})"
+            inner = (f"<Group {a(name='Drehen' + oid, x=0, y=0, width=450, height=450, pivotX=0.5, pivotY=0.5)}>"
+                     f"<Gyro angle={quoteattr(spin)}/>{inner}</Group>")
+        ring = f"<Group {a(name='Ring' + oid, x=0, y=0, width=450, height=450)}>{gyro(ring_px)}{inner}</Group>"
         clock = (f"<Group {a(name='Uhrzeit' + oid, x=0, y=0, width=450, height=450)}>"
                  f"{gyro(clock_px, invert=True)}{clock_block()}</Group>")
         opts += f"<ListOption id=\"{oid}\"><Group {a(name='Bewegung' + oid, x=0, y=0, width=450, height=450)}>{glint}{ring}{clock}</Group></ListOption>"

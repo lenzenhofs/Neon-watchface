@@ -29,7 +29,7 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 
 | Einstellung | Optionen |
 |---|---|
-| Bewegungseffekt | **Parallax** (beim Neigen verschieben sich Ring und Uhrzeit leicht gegeneinander, ein Lichtschein in der Akzentfarbe wandert übers Glas) · **Stark** · **Aus** |
+| Bewegungseffekt | **Ring dreht und lädt auf** (Handgelenk drehen dreht den äußeren Ring bis 20° mit; bei schnellen Bewegungen und starkem Drehen leuchtet der Ring in der Akzentfarbe auf) · **Ring dreht mit** · **Parallax** (Ring und Uhrzeit verschieben sich gegeneinander, Lichtschein wandert übers Glas) · **Parallax stark** · **Aus** |
 | Weck-Animation | **Cockpit** (Sekundenstriche leuchten reihum auf wie beim Tacho-Selbsttest) · **Warp** (Lichtstreifen schießen aus der Mitte) · **Aus** |
 | Always-on: Uhrzeit | **Gedimmt** · **Umriss** (nur die Kontur, besonders stromsparend) · **Akzentfarbe** |
 | Always-on: Anzeige | **Uhrzeit und Datum** · **Plus Akku und Wetter** · **Nur Uhrzeit** |
