@@ -109,10 +109,13 @@ def dashed_arc(r, thickness, color, every, dash, end_expr=None, name="ticks"):
             f"{transform}</Arc></PartDraw>")
 
 
+def static_ticks(name):
+    return (dashed_arc(217, 9, "#FF2C3038", 1, 2.6, name=f"{name}Sekunden")
+            + dashed_arc(214, 15, "#FF6B717C", 5, 4.0, name=f"{name}FuenfMinuten"))
+
+
 def tick_ring():
-    out = []
-    out.append(dashed_arc(217, 9, "#FF2C3038", 1, 2.6, name="SekundenStriche"))
-    out.append(dashed_arc(214, 15, "#FF6B717C", 5, 4.0, name="FuenfMinutenStriche"))
+    out = [f"<Group {a(name='Striche', x=0, y=0, width=450, height=450)}>{ambient_hide()}{static_ticks('Aktiv')}</Group>"]
     # Fortschritt: bisherige Sekunden leuchten in der Akzentfarbe
     prog = dashed_arc(217, 9, ACCENT, 1, 2.6, end_expr="[SECOND] * 6 + 1", name="SekundenFortschritt")
     head = (f"<PartDraw {a(name='SekundenPunkt', x=0, y=0, width=450, height=450)}>"
@@ -229,7 +232,7 @@ def date_slot():
     return (f"<ComplicationSlot {a(slotId=6, displayName='slot_date', x=x, y=y, width=w, height=h, supportedTypes=SLOT_TYPES, isCustomizable='TRUE')}>"
             f"<DefaultProviderPolicy {a(defaultSystemProvider='NEXT_EVENT', defaultSystemProviderType='SHORT_TEXT')}/>"
             f"<BoundingRoundBox {a(x=0, y=0, width=w, height=h, cornerRadius=h / 2, outlinePadding=2)}/>"
-            f"{body}</ComplicationSlot>")
+            f"{ambient_hide()}{body}</ComplicationSlot>")
 
 
 def weather_view(fallback):
@@ -289,7 +292,7 @@ def weather_slot():
 def clock_block():
     return (
         f"<DigitalClock {a(x=20, y=124, width=318, height=124)}>"
-        "<Variant mode=\"AMBIENT\" target=\"alpha\" value=\"215\"/>"
+        f"{ambient_hide()}"
         f"<TimeText {a(format='hh:mm', hourFormat='SYNC_TO_DEVICE', align='CENTER', x=0, y=0, width=318, height=124)}>"
         f"<Font family=\"{FONT}\" size=\"112\" color=\"#FFFFFFFF\" weight=\"MEDIUM\"/></TimeText>"
         "</DigitalClock>"
@@ -325,18 +328,94 @@ def battery_chip(x, y, size=84):
             + "</Group>")
 
 
+WAKE_STYLES = [  # id, Anzeigename, Frame-Präfix, Anzahl, Bilder/s
+    ("0", "wake_cockpit", "cockpit", 22, 30),
+    ("1", "wake_warp", "warp", 20, 28),
+    ("2", "wake_off", None, 0, 0),
+]
+
+
 def wake_animation():
-    """Neon-Puls beim Aufwachen aus dem Always-on-Modus (ON_VISIBLE).
+    """Animation beim Aufwachen aus dem Always-on-Modus (ON_VISIBLE), wählbar im Editor.
 
     Die Frames sind weiß (tools/make_icons.py) und werden in der Akzentfarbe
     eingefärbt. Vor und nach dem Abspielen ist die Animation unsichtbar.
     """
-    frames = "".join(f"<Image resource=\"wake_{i:02d}\"/>" for i in range(20))
-    return (f"<PartAnimatedImage {a(name='WeckAnimation', x=0, y=0, width=450, height=450, tintColor=ACCENT)}>"
-            f"{ambient_hide()}"
-            "<AnimationController play=\"ON_VISIBLE\" beforePlaying=\"HIDE\" afterPlaying=\"HIDE\" loopCount=\"1\"/>"
-            f"<SequenceImages loopCount=\"1\" frameRate=\"25\">{frames}</SequenceImages>"
-            "</PartAnimatedImage>")
+    opts = ""
+    for oid, _, prefix, count, fps in WAKE_STYLES:
+        inner = ""
+        if prefix:
+            frames = "".join(f"<Image resource=\"{prefix}_{i:02d}\"/>" for i in range(count))
+            inner = (f"<PartAnimatedImage {a(name='Weck_' + prefix, x=0, y=0, width=450, height=450, tintColor=ACCENT)}>"
+                     "<AnimationController play=\"ON_VISIBLE\" beforePlaying=\"HIDE\" afterPlaying=\"HIDE\" loopCount=\"1\"/>"
+                     f"<SequenceImages loopCount=\"1\" frameRate=\"{fps}\">{frames}</SequenceImages>"
+                     "</PartAnimatedImage>")
+        opts += (f"<ListOption id=\"{oid}\"><Group {a(name='Weck' + oid, x=0, y=0, width=450, height=450)}>"
+                 f"{ambient_hide()}{inner}</Group></ListOption>")
+    return f"<ListConfiguration id=\"wakeAnim\">{opts}</ListConfiguration>"
+
+
+# --------------------------------------------------------------------------
+# Always-on-Display: eigene Ebenen, nur im Ruhemodus sichtbar, im Editor wählbar
+# --------------------------------------------------------------------------
+
+def aod_only(name, inner):
+    return (f"<Group {a(name=name, x=0, y=0, width=450, height=450, alpha=0)}>"
+            "<Variant mode=\"AMBIENT\" target=\"alpha\" value=\"255\"/>"
+            f"{inner}</Group>")
+
+
+AOD_TIME = [("0", "aod_time_dim"), ("1", "aod_time_outline"), ("2", "aod_time_accent")]
+AOD_LAYOUT = [("0", "aod_layout_minimal"), ("1", "aod_layout_info"), ("2", "aod_layout_time")]
+
+
+def aod_clock():
+    x, y, w, h = 66, 124, 318, 124  # im Ruhemodus mittig (keine Sekunden)
+
+    def digital(color):
+        return (f"<DigitalClock {a(x=x, y=y, width=w, height=h)}>"
+                f"<TimeText {a(format='hh:mm', hourFormat='SYNC_TO_DEVICE', align='CENTER', x=0, y=0, width=w, height=h)}>"
+                f"<Font family=\"{FONT}\" size=\"112\" color=\"{color}\" weight=\"MEDIUM\"/></TimeText></DigitalClock>")
+
+    def outline(hour_expr):
+        return (f"<PartText {a(x=x, y=y, width=w, height=h)}><Text align=\"CENTER\">"
+                f"<Font family=\"{FONT}\" size=\"112\" color=\"#00000000\" weight=\"MEDIUM\">"
+                "<Outline color=\"#FFFFFFFF\" width=\"2.5\"/>"
+                f"<Template><![CDATA[%s:%s]]><Parameter expression=\"{hour_expr}\"/>"
+                "<Parameter expression=\"[MINUTE_Z]\"/></Template></Font></Text></PartText>")
+
+    outline_grp = (f"<Group {a(name='AODUmriss', x=0, y=0, width=450, height=450)}>"
+                   "<Condition><Expressions><Expression name=\"h24\">[IS_24_HOUR_MODE]</Expression></Expressions>"
+                   f"<Compare expression=\"h24\">{outline('[HOUR_0_23_Z]')}</Compare>"
+                   f"<Default>{outline('[HOUR_1_12]')}</Default></Condition></Group>")
+    styles = {"0": digital("#FFCFCFCF"), "1": outline_grp, "2": digital(ACCENT)}
+    opts = "".join(f"<ListOption id=\"{i}\">{aod_only('AODUhr' + i, styles[i])}</ListOption>" for i, _ in AOD_TIME)
+    return f"<ListConfiguration id=\"aodTime\">{opts}</ListConfiguration>"
+
+
+def aod_extras():
+    date = date_text(105, 46)
+    info = (
+        date
+        + image(140, 268, 26, 26, "ic_battery", tint=MUTED)
+        + text(170, 264, 70, 34, "%s%s", ["[BATTERY_PERCENT]", "\"%\""], 22, color=MUTED, align="START")
+        + "<Condition><Expressions><Expression name=\"wxAod\">[WEATHER.IS_AVAILABLE]</Expression></Expressions>"
+        + "<Compare expression=\"wxAod\">"
+        + f"<PartText {a(x=244, y=266, width=28, height=28, tintColor=MUTED)}><Text>"
+        + "<BitmapFont family=\"wx_day\" size=\"28\"><Template><![CDATA[%s]]>"
+        + "<Parameter expression=\"[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0\"/>"
+        + "</Template></BitmapFont></Text></PartText>"
+        + text(276, 264, 70, 34, "%s°", ["[WEATHER.TEMPERATURE]"], 22, color=MUTED, align="START")
+        + "</Compare></Condition>"
+    )
+    content = {"0": date, "1": info, "2": ""}
+    opts = "".join(f"<ListOption id=\"{i}\">{aod_only('AODInfo' + i, content[i])}</ListOption>" for i, _ in AOD_LAYOUT)
+    return f"<ListConfiguration id=\"aodLayout\">{opts}</ListConfiguration>"
+
+
+def aod_ring():
+    return ("<BooleanConfiguration id=\"aodRing\"><BooleanOption id=\"TRUE\">"
+            f"{aod_only('AODRing', static_ticks('AOD'))}</BooleanOption></BooleanConfiguration>")
 
 
 def alarm_button(x, y, size=60):
@@ -379,9 +458,18 @@ def bitmap_fonts():
 
 
 def user_config():
-    opts = "".join(f"<ColorOption id=\"{i}\" displayName=\"{n}\" colors=\"{c1} {c2}\"/>" for i, n, c1, c2 in THEMES)
-    return (f"<UserConfigurations><ColorConfiguration id=\"accent\" displayName=\"accent_label\" "
-            f"defaultValue=\"0\">{opts}</ColorConfiguration></UserConfigurations>")
+    def lst(cid, label, options, default="0"):
+        o = "".join(f"<ListOption id=\"{i}\" displayName=\"{n}\"/>" for i, n, *_ in options)
+        return f"<ListConfiguration id=\"{cid}\" displayName=\"{label}\" defaultValue=\"{default}\">{o}</ListConfiguration>"
+
+    colors = "".join(f"<ColorOption id=\"{i}\" displayName=\"{n}\" colors=\"{c1} {c2}\"/>" for i, n, c1, c2 in THEMES)
+    return ("<UserConfigurations>"
+            f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
+            + lst("wakeAnim", "wake_label", WAKE_STYLES)
+            + lst("aodTime", "aod_time_label", AOD_TIME)
+            + lst("aodLayout", "aod_layout_label", AOD_LAYOUT)
+            + "<BooleanConfiguration id=\"aodRing\" displayName=\"aod_ring_label\" defaultValue=\"TRUE\"/>"
+            + "</UserConfigurations>")
 
 
 def build():
@@ -391,10 +479,13 @@ def build():
     scene = (
         "<Scene backgroundColor=\"#FF000000\">"
         + tick_ring()
+        + aod_ring()
         + wake_animation()
         + date_slot()
         + weather_slot()
         + clock_block()
+        + aod_clock()
+        + aod_extras()
         # Chip-Reihe: Puls | Schritte | Akku
         + slot(1, "slot_heart", 112 - chip // 2, row_y, chip, "HEART_RATE", "SHORT_TEXT", CORAL,
                fallback_icon="ic_heart")

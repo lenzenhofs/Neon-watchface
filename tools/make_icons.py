@@ -170,64 +170,114 @@ if __name__ == "__main__":
 
 
 
+
 # --------------------------------------------------------------------------
-# Weck-Animation (Always-on -> aktiv): Ein Lichtbogen läuft einmal um den Rand,
-# dazu eine Lichtwelle aus der Mitte. Die Frames sind weiß und werden auf der
-# Uhr in der Akzentfarbe eingefärbt.
+# Weck-Animationen (Always-on -> aktiv). Weiße Frames, die auf der Uhr in der
+# Akzentfarbe eingefärbt werden.
+#   cockpit_XX: Die Sekundenstriche leuchten wie beim Selbsttest eines
+#               Auto-Cockpits reihum auf und laufen dann wieder aus.
+#   warp_XX:    Lichtstreifen schießen aus der Mitte nach außen (Warp-Sprung).
 # --------------------------------------------------------------------------
-WAKE_FRAMES = 20
-WAKE_SIZE = 260  # wird auf 450 px skaliert; das weiche Leuchten verträgt das
+COCKPIT_FRAMES = 22
+WARP_FRAMES = 20
 
 
-def make_wake_frames():
+def _glow(line, radius, gain=1.8):
     from PIL import ImageChops, ImageFilter
+    glow = line.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: min(255, int(v * gain)))
+    return ImageChops.lighter(line, glow)
 
-    def ease_out(x):
-        x = max(0.0, min(1.0, x))
-        return 1 - (1 - x) ** 3
 
-    n, sz, ss = WAKE_FRAMES, WAKE_SIZE, 3
+def _save_alpha(alpha, size, name):
+    alpha = alpha.resize((size, size), Image.LANCZOS)
+    frame = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    frame.putalpha(alpha)
+    frame.save(os.path.join(OUT, name + ".png"), optimize=True)
+
+
+def _ease_out(x):
+    x = max(0.0, min(1.0, x))
+    return 1 - (1 - x) ** 3
+
+
+def make_cockpit_frames():
+    n, sz, ss = COCKPIT_FRAMES, 450, 2
     big = sz * ss
     c = big / 2
-    k = big / 450.0  # 450er Koordinaten -> Pixel
+    k = big / 450.0
+    for i in range(n):
+        t = i / (n - 1)
+        fill = _ease_out(t / 0.5) * 60          # wie viele Striche leuchten
+        drain = _ease_out((t - 0.5) / 0.5) * 60 if t > 0.5 else 0  # wie viele wieder aus
+        line = Image.new("L", (big, big), 0)
+        d = ImageDraw.Draw(line)
+        for tick in range(60):
+            if tick > fill or tick < drain:
+                continue
+            lead = fill - tick               # 0 = vorderster Strich
+            bright = 1.0 if lead < 1 else max(0.55, 1 - lead / 40)
+            if t > 0.5:
+                bright *= 0.85
+            major = tick % 5 == 0
+            r0 = (204 if major else 210) * k
+            if lead < 1.5 and t <= 0.5:
+                r0 -= 8 * k                  # vorderster Strich etwas länger
+            r1 = 222 * k
+            ang = math.radians(tick * 6 - 90)
+            ca, sa = math.cos(ang), math.sin(ang)
+            d.line([c + r0 * ca, c + r0 * sa, c + r1 * ca, c + r1 * sa],
+                   fill=int(255 * bright), width=int((5 if major else 3.4) * k))
+        # innerer Lichtkreis blitzt kurz auf, wenn der Kreis geschlossen ist
+        flash = max(0.0, 1 - abs(t - 0.5) / 0.18)
+        if flash > 0:
+            R = 198 * k
+            d.ellipse([c - R, c - R, c + R, c + R], outline=int(150 * flash), width=int(2 * k))
+        _save_alpha(_glow(line, 7 * k), sz, f"cockpit_{i:02d}")
+
+
+def make_warp_frames():
+    import random
+    n, sz, ss = WARP_FRAMES, 360, 2
+    big = sz * ss
+    c = big / 2
+    k = big / 450.0
+    rnd = random.Random(7)
+    streaks = []
+    for _ in range(110):
+        streaks.append((rnd.uniform(0, 2 * math.pi),       # Richtung
+                        rnd.uniform(5, 60),                 # Startradius
+                        rnd.uniform(0.0, 0.35),             # Startzeit
+                        rnd.uniform(0.75, 1.35),            # Tempo
+                        rnd.uniform(1.4, 3.2)))             # Dicke
     for i in range(n):
         t = i / (n - 1)
         line = Image.new("L", (big, big), 0)
         d = ImageDraw.Draw(line)
-
-        # 1) Lichtwelle aus der Mitte
-        r = (40 + 180 * ease_out(t / 0.85)) * k
-        a = int(255 * max(0.0, 1 - t / 0.85) ** 1.4)
-        if a > 0:
-            w = max(1, int((7 - 5 * t) * k))
-            d.ellipse([c - r, c - r, c + r, c + r], outline=a, width=w)
-
-        # 2) Lichtbogen am Rand mit Schweif
-        head = 360 * ease_out(t / 0.75)
-        fade = 1.0 if t < 0.75 else max(0.0, 1 - (t - 0.75) / 0.25)
-        R, tail, steps = 216 * k, 110, 48
-        for s_ in range(steps):
-            f0 = s_ / steps
-            a0 = max(0.0, head - tail * (1 - f0))
-            a1 = head - tail * (1 - (s_ + 1) / steps)
-            if a1 <= 0:
+        # Blitz in der Mitte zu Beginn
+        fl = max(0.0, 1 - t / 0.3)
+        if fl > 0:
+            R = (20 + 50 * t) * k
+            d.ellipse([c - R, c - R, c + R, c + R], fill=int(200 * fl))
+        for ang, r0, start, speed, th in streaks:
+            u = (t - start) / (1 - start) if t >= start else -1
+            if u < 0:
                 continue
-            d.arc([c - R, c - R, c + R, c + R], start=a0 - 90, end=a1 - 90 + 0.5,
-                  fill=int(255 * fade * f0 ** 1.6), width=int(9 * k))
-        if fade > 0 and head > 0:
-            hx = c + R * math.cos(math.radians(head - 90))
-            hy = c + R * math.sin(math.radians(head - 90))
-            hr = 8 * k
-            d.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=int(255 * fade))
-
-        # Leuchten: scharfe Linie plus weicher Schein
-        glow = line.filter(ImageFilter.GaussianBlur(12 * k)).point(lambda v: min(255, int(v * 1.8)))
-        alpha = ImageChops.lighter(line, glow).resize((sz, sz), Image.LANCZOS)
-        frame = Image.new("RGBA", (sz, sz), (255, 255, 255, 0))
-        frame.putalpha(alpha)
-        frame.save(os.path.join(OUT, f"wake_{i:02d}.png"), optimize=True)
+            head = r0 + 260 * (u ** 2) * speed    # beschleunigt nach außen
+            length = 10 + 120 * u * speed           # Bewegungsunschärfe
+            tail = max(r0, head - length)
+            if tail > 228:
+                continue
+            a = min(1.0, u * 5) * max(0.0, 1 - max(0.0, head - 170) / 70)
+            ca, sa = math.cos(ang), math.sin(ang)
+            d.line([c + tail * k * ca, c + tail * k * sa, c + min(head, 228) * k * ca, c + min(head, 228) * k * sa],
+                   fill=int(255 * a), width=max(1, int(th * k)))
+        _save_alpha(_glow(line, 5 * k, 1.5), sz, f"warp_{i:02d}")
 
 
 if __name__ == "__main__":
-    make_wake_frames()
-    print("Weck-Animation erzeugt:", WAKE_FRAMES, "Frames")
+    for f in os.listdir(OUT):
+        if f.startswith(("wake_", "cockpit_", "warp_")):
+            os.remove(os.path.join(OUT, f))
+    make_cockpit_frames()
+    make_warp_frames()
+    print("Weck-Animationen erzeugt:", COCKPIT_FRAMES, "+", WARP_FRAMES, "Frames")

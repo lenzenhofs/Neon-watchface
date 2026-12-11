@@ -25,9 +25,16 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 - **Kalender-App fürs Datum** (einmalig): Im Editor das Feld auf dem Datum auswählen („Datum (Tippen öffnet Kalender-App)“) und eine Komplikation von **Business Kalender** wählen. Das Datum sieht weiterhin gleich aus, Antippen öffnet dann Business Kalender. Ab Werk steht dort „Nächster Termin“ des Systems, der den Standard-Kalender öffnet.
 - **Komplikationen:** Puls, Schritte und die beiden Shortcuts lassen sich auf jede App und jede Komplikation umstellen, z. B. Wetter, Timer, Stoppuhr, Google Wallet oder Spotify.
 
-**Always-on-Display:** Es bleiben nur Uhrzeit, Datum und die dunklen Minutenstriche sichtbar. Das spart Akku, und Sekunden werden im Ruhemodus vom System ohnehin nicht angezeigt.
+**Weitere Einstellungen im Editor** (Zifferblatt lange drücken → *Anpassen*):
 
-**Weck-Animation:** Wenn die Uhr aus dem Always-on-Modus aufwacht, läuft ein Lichtbogen einmal um den Rand, und aus der Mitte breitet sich eine Lichtwelle aus (ca. 0,8 s, in der Akzentfarbe). Die Frames erzeugt `tools/make_icons.py`.
+| Einstellung | Optionen |
+|---|---|
+| Weck-Animation | **Cockpit** (Sekundenstriche leuchten reihum auf wie beim Tacho-Selbsttest) · **Warp** (Lichtstreifen schießen aus der Mitte) · **Aus** |
+| Always-on: Uhrzeit | **Gedimmt** · **Umriss** (nur die Kontur, besonders stromsparend) · **Akzentfarbe** |
+| Always-on: Anzeige | **Uhrzeit und Datum** · **Plus Akku und Wetter** · **Nur Uhrzeit** |
+| Always-on: Minutenring | an / aus |
+
+Im Always-on-Modus werden Sekunden, Kreise und Shortcuts immer ausgeblendet; Sekunden zeigt Wear OS im Ruhemodus ohnehin nicht an. Die Animation läuft beim Aufwachen etwa 0,7 Sekunden in der Akzentfarbe, die Frames erzeugt `tools/make_icons.py`.
 
 ## Installation (einmalig etwa 20 Minuten)
 

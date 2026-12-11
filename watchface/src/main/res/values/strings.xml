@@ -16,4 +16,20 @@
     <string name="slot_center">Shortcut Mitte</string>
     <string name="slot_weather">Wetter (Tippen öffnet App)</string>
     <string name="slot_date">Datum (Tippen öffnet Kalender-App)</string>
+    <string name="wake_label">Weck-Animation</string>
+    <string name="wake_cockpit">Cockpit</string>
+    <string name="wake_warp">Warp</string>
+    <string name="wake_off">Aus</string>
+
+    <string name="aod_time_label">Always-on: Uhrzeit</string>
+    <string name="aod_time_dim">Gedimmt</string>
+    <string name="aod_time_outline">Umriss (stromsparend)</string>
+    <string name="aod_time_accent">Akzentfarbe</string>
+
+    <string name="aod_layout_label">Always-on: Anzeige</string>
+    <string name="aod_layout_minimal">Uhrzeit und Datum</string>
+    <string name="aod_layout_info">Plus Akku und Wetter</string>
+    <string name="aod_layout_time">Nur Uhrzeit</string>
+
+    <string name="aod_ring_label">Always-on: Minutenring</string>
 </resources>

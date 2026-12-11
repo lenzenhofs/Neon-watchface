@@ -11,6 +11,22 @@
       <ColorOption id="3" displayName="theme_magenta" colors="#FFFF4FD8 #FF5A1D4D"/>
       <ColorOption id="4" displayName="theme_ice" colors="#FFE6EEFF #FF3A404C"/>
     </ColorConfiguration>
+    <ListConfiguration id="wakeAnim" displayName="wake_label" defaultValue="0">
+      <ListOption id="0" displayName="wake_cockpit"/>
+      <ListOption id="1" displayName="wake_warp"/>
+      <ListOption id="2" displayName="wake_off"/>
+    </ListConfiguration>
+    <ListConfiguration id="aodTime" displayName="aod_time_label" defaultValue="0">
+      <ListOption id="0" displayName="aod_time_dim"/>
+      <ListOption id="1" displayName="aod_time_outline"/>
+      <ListOption id="2" displayName="aod_time_accent"/>
+    </ListConfiguration>
+    <ListConfiguration id="aodLayout" displayName="aod_layout_label" defaultValue="0">
+      <ListOption id="0" displayName="aod_layout_minimal"/>
+      <ListOption id="1" displayName="aod_layout_info"/>
+      <ListOption id="2" displayName="aod_layout_time"/>
+    </ListConfiguration>
+    <BooleanConfiguration id="aodRing" displayName="aod_ring_label" defaultValue="TRUE"/>
   </UserConfigurations>
   <BitmapFonts>
     <BitmapFont name="wx_day">
@@ -51,16 +67,19 @@
     </BitmapFont>
   </BitmapFonts>
   <Scene backgroundColor="#FF000000">
-    <PartDraw name="SekundenStriche" x="0" y="0" width="450" height="450">
-      <Arc centerX="225" centerY="225" width="434" height="434" startAngle="-0.3432466053779126" endAngle="360">
-        <Stroke color="#FF2C3038" thickness="9" dashIntervals="2.60 20.12" dashPhase="0.00"/>
-      </Arc>
-    </PartDraw>
-    <PartDraw name="FuenfMinutenStriche" x="0" y="0" width="450" height="450">
-      <Arc centerX="225" centerY="225" width="428" height="428" startAngle="-0.5354745748886198" endAngle="360">
-        <Stroke color="#FF6B717C" thickness="15" dashIntervals="4.00 108.05" dashPhase="0.00"/>
-      </Arc>
-    </PartDraw>
+    <Group name="Striche" x="0" y="0" width="450" height="450">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <PartDraw name="AktivSekunden" x="0" y="0" width="450" height="450">
+        <Arc centerX="225" centerY="225" width="434" height="434" startAngle="-0.3432466053779126" endAngle="360">
+          <Stroke color="#FF2C3038" thickness="9" dashIntervals="2.60 20.12" dashPhase="0.00"/>
+        </Arc>
+      </PartDraw>
+      <PartDraw name="AktivFuenfMinuten" x="0" y="0" width="450" height="450">
+        <Arc centerX="225" centerY="225" width="428" height="428" startAngle="-0.5354745748886198" endAngle="360">
+          <Stroke color="#FF6B717C" thickness="15" dashIntervals="4.00 108.05" dashPhase="0.00"/>
+        </Arc>
+      </PartDraw>
+    </Group>
     <Group name="SekundenRing" x="0" y="0" width="450" height="450">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <PartDraw name="SekundenFortschritt" x="0" y="0" width="450" height="450">
@@ -76,35 +95,96 @@
         </Ellipse>
       </PartDraw>
     </Group>
-    <PartAnimatedImage name="WeckAnimation" x="0" y="0" width="450" height="450" tintColor="[CONFIGURATION.accent.0]">
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-      <AnimationController play="ON_VISIBLE" beforePlaying="HIDE" afterPlaying="HIDE" loopCount="1"/>
-      <SequenceImages loopCount="1" frameRate="25">
-        <Image resource="wake_00"/>
-        <Image resource="wake_01"/>
-        <Image resource="wake_02"/>
-        <Image resource="wake_03"/>
-        <Image resource="wake_04"/>
-        <Image resource="wake_05"/>
-        <Image resource="wake_06"/>
-        <Image resource="wake_07"/>
-        <Image resource="wake_08"/>
-        <Image resource="wake_09"/>
-        <Image resource="wake_10"/>
-        <Image resource="wake_11"/>
-        <Image resource="wake_12"/>
-        <Image resource="wake_13"/>
-        <Image resource="wake_14"/>
-        <Image resource="wake_15"/>
-        <Image resource="wake_16"/>
-        <Image resource="wake_17"/>
-        <Image resource="wake_18"/>
-        <Image resource="wake_19"/>
-      </SequenceImages>
-    </PartAnimatedImage>
+    <BooleanConfiguration id="aodRing">
+      <BooleanOption id="TRUE">
+        <Group name="AODRing" x="0" y="0" width="450" height="450" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+          <PartDraw name="AODSekunden" x="0" y="0" width="450" height="450">
+            <Arc centerX="225" centerY="225" width="434" height="434" startAngle="-0.3432466053779126" endAngle="360">
+              <Stroke color="#FF2C3038" thickness="9" dashIntervals="2.60 20.12" dashPhase="0.00"/>
+            </Arc>
+          </PartDraw>
+          <PartDraw name="AODFuenfMinuten" x="0" y="0" width="450" height="450">
+            <Arc centerX="225" centerY="225" width="428" height="428" startAngle="-0.5354745748886198" endAngle="360">
+              <Stroke color="#FF6B717C" thickness="15" dashIntervals="4.00 108.05" dashPhase="0.00"/>
+            </Arc>
+          </PartDraw>
+        </Group>
+      </BooleanOption>
+    </BooleanConfiguration>
+    <ListConfiguration id="wakeAnim">
+      <ListOption id="0">
+        <Group name="Weck0" x="0" y="0" width="450" height="450">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <PartAnimatedImage name="Weck_cockpit" x="0" y="0" width="450" height="450" tintColor="[CONFIGURATION.accent.0]">
+            <AnimationController play="ON_VISIBLE" beforePlaying="HIDE" afterPlaying="HIDE" loopCount="1"/>
+            <SequenceImages loopCount="1" frameRate="30">
+              <Image resource="cockpit_00"/>
+              <Image resource="cockpit_01"/>
+              <Image resource="cockpit_02"/>
+              <Image resource="cockpit_03"/>
+              <Image resource="cockpit_04"/>
+              <Image resource="cockpit_05"/>
+              <Image resource="cockpit_06"/>
+              <Image resource="cockpit_07"/>
+              <Image resource="cockpit_08"/>
+              <Image resource="cockpit_09"/>
+              <Image resource="cockpit_10"/>
+              <Image resource="cockpit_11"/>
+              <Image resource="cockpit_12"/>
+              <Image resource="cockpit_13"/>
+              <Image resource="cockpit_14"/>
+              <Image resource="cockpit_15"/>
+              <Image resource="cockpit_16"/>
+              <Image resource="cockpit_17"/>
+              <Image resource="cockpit_18"/>
+              <Image resource="cockpit_19"/>
+              <Image resource="cockpit_20"/>
+              <Image resource="cockpit_21"/>
+            </SequenceImages>
+          </PartAnimatedImage>
+        </Group>
+      </ListOption>
+      <ListOption id="1">
+        <Group name="Weck1" x="0" y="0" width="450" height="450">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <PartAnimatedImage name="Weck_warp" x="0" y="0" width="450" height="450" tintColor="[CONFIGURATION.accent.0]">
+            <AnimationController play="ON_VISIBLE" beforePlaying="HIDE" afterPlaying="HIDE" loopCount="1"/>
+            <SequenceImages loopCount="1" frameRate="28">
+              <Image resource="warp_00"/>
+              <Image resource="warp_01"/>
+              <Image resource="warp_02"/>
+              <Image resource="warp_03"/>
+              <Image resource="warp_04"/>
+              <Image resource="warp_05"/>
+              <Image resource="warp_06"/>
+              <Image resource="warp_07"/>
+              <Image resource="warp_08"/>
+              <Image resource="warp_09"/>
+              <Image resource="warp_10"/>
+              <Image resource="warp_11"/>
+              <Image resource="warp_12"/>
+              <Image resource="warp_13"/>
+              <Image resource="warp_14"/>
+              <Image resource="warp_15"/>
+              <Image resource="warp_16"/>
+              <Image resource="warp_17"/>
+              <Image resource="warp_18"/>
+              <Image resource="warp_19"/>
+            </SequenceImages>
+          </PartAnimatedImage>
+        </Group>
+      </ListOption>
+      <ListOption id="2">
+        <Group name="Weck2" x="0" y="0" width="450" height="450">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
     <ComplicationSlot slotId="6" displayName="slot_date" x="105" y="44" width="240" height="40" supportedTypes="SHORT_TEXT LONG_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy defaultSystemProvider="NEXT_EVENT" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingRoundBox x="0" y="0" width="240" height="40" cornerRadius="20.0" outlinePadding="2"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SHORT_TEXT">
         <PartText x="0" y="2" width="240" height="36">
           <Text align="CENTER" ellipsis="TRUE">
@@ -699,7 +779,7 @@
       </Complication>
     </ComplicationSlot>
     <DigitalClock x="20" y="124" width="318" height="124">
-      <Variant mode="AMBIENT" target="alpha" value="215"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
       <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="318" height="124">
         <Font family="SYNC_TO_DEVICE" size="112" color="#FFFFFFFF" weight="MEDIUM"/>
       </TimeText>
@@ -712,6 +792,126 @@
         </TimeText>
       </DigitalClock>
     </Group>
+    <ListConfiguration id="aodTime">
+      <ListOption id="0">
+        <Group name="AODUhr0" x="0" y="0" width="450" height="450" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+          <DigitalClock x="66" y="124" width="318" height="124">
+            <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="318" height="124">
+              <Font family="SYNC_TO_DEVICE" size="112" color="#FFCFCFCF" weight="MEDIUM"/>
+            </TimeText>
+          </DigitalClock>
+        </Group>
+      </ListOption>
+      <ListOption id="1">
+        <Group name="AODUhr1" x="0" y="0" width="450" height="450" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+          <Group name="AODUmriss" x="0" y="0" width="450" height="450">
+            <Condition>
+              <Expressions>
+                <Expression name="h24">[IS_24_HOUR_MODE]</Expression>
+              </Expressions>
+              <Compare expression="h24">
+                <PartText x="66" y="124" width="318" height="124">
+                  <Text align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="112" color="#00000000" weight="MEDIUM">
+                      <Outline color="#FFFFFFFF" width="2.5"/>
+                      <Template><![CDATA[%s:%s]]><Parameter expression="[HOUR_0_23_Z]"/><Parameter expression="[MINUTE_Z]"/></Template>
+                    </Font>
+                  </Text>
+                </PartText>
+              </Compare>
+              <Default>
+                <PartText x="66" y="124" width="318" height="124">
+                  <Text align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="112" color="#00000000" weight="MEDIUM">
+                      <Outline color="#FFFFFFFF" width="2.5"/>
+                      <Template><![CDATA[%s:%s]]><Parameter expression="[HOUR_1_12]"/><Parameter expression="[MINUTE_Z]"/></Template>
+                    </Font>
+                  </Text>
+                </PartText>
+              </Default>
+            </Condition>
+          </Group>
+        </Group>
+      </ListOption>
+      <ListOption id="2">
+        <Group name="AODUhr2" x="0" y="0" width="450" height="450" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+          <DigitalClock x="66" y="124" width="318" height="124">
+            <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="318" height="124">
+              <Font family="SYNC_TO_DEVICE" size="112" color="[CONFIGURATION.accent.0]" weight="MEDIUM"/>
+            </TimeText>
+          </DigitalClock>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
+    <ListConfiguration id="aodLayout">
+      <ListOption id="0">
+        <Group name="AODInfo0" x="0" y="0" width="450" height="450" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+          <PartText x="105" y="46" width="240" height="36">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+                <Upper>
+                  <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+                </Upper>
+              </Font>
+            </Text>
+          </PartText>
+        </Group>
+      </ListOption>
+      <ListOption id="1">
+        <Group name="AODInfo1" x="0" y="0" width="450" height="450" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+          <PartText x="105" y="46" width="240" height="36">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="25" color="[CONFIGURATION.accent.0]" weight="SEMI_BOLD" letterSpacing="0.08">
+                <Upper>
+                  <Template><![CDATA[%s  %s. %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+                </Upper>
+              </Font>
+            </Text>
+          </PartText>
+          <PartImage x="140" y="268" width="26" height="26" tintColor="#FF9AA0AA">
+            <Image resource="ic_battery"/>
+          </PartImage>
+          <PartText x="170" y="264" width="70" height="34">
+            <Text align="START" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="22" color="#FF9AA0AA" weight="NORMAL">
+                <Template><![CDATA[%s%s]]><Parameter expression="[BATTERY_PERCENT]"/><Parameter expression="&quot;%&quot;"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          <Condition>
+            <Expressions>
+              <Expression name="wxAod">[WEATHER.IS_AVAILABLE]</Expression>
+            </Expressions>
+            <Compare expression="wxAod">
+              <PartText x="244" y="266" width="28" height="28" tintColor="#FF9AA0AA">
+                <Text>
+                  <BitmapFont family="wx_day" size="28">
+                    <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                  </BitmapFont>
+                </Text>
+              </PartText>
+              <PartText x="276" y="264" width="70" height="34">
+                <Text align="START" ellipsis="TRUE">
+                  <Font family="SYNC_TO_DEVICE" size="22" color="#FF9AA0AA" weight="NORMAL">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+          </Condition>
+        </Group>
+      </ListOption>
+      <ListOption id="2">
+        <Group name="AODInfo2" x="0" y="0" width="450" height="450" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
     <ComplicationSlot slotId="1" displayName="slot_heart" x="70" y="252" width="84" height="84" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingOval x="0" y="0" width="84" height="84" outlinePadding="3"/>
