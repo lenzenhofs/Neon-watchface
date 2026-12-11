@@ -37,6 +37,8 @@ Digitales Watchface im offiziellen **Watch Face Format** (WFF v2). Die Pixel Wat
 
 Im Always-on-Modus werden Sekunden, Kreise und Shortcuts immer ausgeblendet; Sekunden zeigt Wear OS im Ruhemodus ohnehin nicht an. Die Animation läuft beim Aufwachen etwa 0,7 Sekunden in der Akzentfarbe, die Frames erzeugt `tools/make_icons.py`.
 
+Jede Einstellung und jede Option hat ein eigenes Symbol (`opt_*.png`, ebenfalls aus `tools/make_icons.py`). Ohne Symbole rendert der Editor für jede Option eine komplette Vorschau des Zifferblatts und blieb dabei auf „Wird geladen“ hängen.
+
 ## Installation (einmalig etwa 20 Minuten)
 
 Ein Watchface ist eine kleine App. Ohne Play Store kommt sie per **Android Studio** und WLAN-Debugging auf die Uhr.
