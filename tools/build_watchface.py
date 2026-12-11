@@ -17,6 +17,8 @@ C = 225
 #   --no-wake    ohne Weck-Animation
 NO_MOTION = "--no-motion" in sys.argv
 NO_WAKE = "--no-wake" in sys.argv
+#   --minimal    nur Ring, Uhrzeit und Akzentfarbe (prüft, ob der Editor grundsätzlich läuft)
+MINIMAL = "--minimal" in sys.argv
 ACCENT = "[CONFIGURATION.accent.0]"
 ACCENT_DIM = "[CONFIGURATION.accent.1]"
 CORAL = "#FFFF5470"
@@ -551,6 +553,10 @@ def user_config():
                 f"icon=\"{icon}\" defaultValue=\"{default}\">{o}</ListConfiguration>")
 
     colors = "".join(f"<ColorOption id=\"{i}\" displayName=\"{n}\" colors=\"{c1} {c2}\"/>" for i, n, c1, c2 in THEMES)
+    if MINIMAL:
+        return ("<UserConfigurations>"
+                f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
+                "</UserConfigurations>")
     return ("<UserConfigurations>"
             f"<ColorConfiguration id=\"accent\" displayName=\"accent_label\" screenReaderText=\"accent_label\" defaultValue=\"0\">{colors}</ColorConfiguration>"
             + ("" if NO_WAKE else lst("wakeAnim", "wake_label", WAKE_STYLES))
@@ -566,7 +572,14 @@ def build():
     chip, small = 84, 60
     row_y = 294 - chip // 2
     bottom_y = 380 - small // 2
-    scene = (
+    if MINIMAL:
+        scene = ("<Scene backgroundColor=\"#FF000000\">"
+                 f"<Group {a(name='Ring', x=0, y=0, width=450, height=450)}>{tick_ring()}</Group>"
+                 f"<Group {a(name='Uhrzeit', x=0, y=0, width=450, height=450)}>{clock_block()}</Group>"
+                 "</Scene>")
+    else:
+        scene = None
+    scene = scene or (
         "<Scene backgroundColor=\"#FF000000\">"
         + motion_back()
         + aod_ring()
@@ -594,7 +607,7 @@ def build():
         "<WatchFace width=\"450\" height=\"450\">"
         "<Metadata key=\"CLOCK_TYPE\" value=\"DIGITAL\"/>"
         "<Metadata key=\"PREVIEW_TIME\" value=\"10:08:32\"/>"
-        + user_config() + bitmap_fonts() + scene +
+        + user_config() + ("" if MINIMAL else bitmap_fonts()) + scene +
         "</WatchFace>\n"
     )
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
